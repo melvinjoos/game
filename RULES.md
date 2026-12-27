@@ -15,3 +15,6 @@
 | Truth teller | 1 if revealed too early, otherwise 0 |
 
 The guesser may stop at any time and keep the points.
+
+No answer typed: 0 points for that player. If the silent player was the truth teller and is
+revealed early, the guesser keeps the points. (Our choice, not in his text.)

@@ -4,11 +4,11 @@
 
 **Hook:** one player tells the truth and tries to sound like a liar. Everyone else lies.
 
-**Theme: not chosen yet.** Suggestion: *Smash the Fake*. The guesser is a museum inspector with a
-hammer. Each player stands beside a treasure and tells its story. One treasure is real.
+**Theme (he chose it, 27 December 2026): *Smash the Fake*.** The guesser is a museum inspector with a
+big hammer. Each player stands beside a treasure and tells its story. One treasure is real.
 Smash the fakes. Smash the real one and the points of that turn are gone.
 
-**Look: not chosen yet.** Studs or smooth models.
+**Look (he chose it, 27 December 2026): smooth models**, no studs.
 
 **Why come back:** own booth, own treasures, new hammers and smash effects (looks only, no advantage), new question packs.
 
@@ -23,6 +23,6 @@ If the filter blocks an answer, the player can type again.
 
 ## Order
 1. Rules of a round, tested on the PC (done)
-2. He chooses theme and look
+2. He chooses theme and look (done)
 3. One style picture in Studio
 4. First match to play
