@@ -33,7 +33,25 @@ same(score(r), dict(p1=4, p2=0, p3=0, p4=0, p5=0), "perfect round")
 r = new()
 R.reveal(r, "p1", "p3")
 same(R.reveal(r, "p1", "p2"), "real_early", "real early")
-same(score(r), dict(p1=0, p2=1, p3=0, p4=1, p5=1), "too early")
+same(score(r), dict(p1=0, p2=2, p3=0, p4=1, p5=1), "too early")
+
+# Advanced points: the truth teller gets 1 for each fake still standing
+for n in range(4, 11):
+    fakes = n - 2
+    for found in range(fakes + 1):
+        r = new(n)
+        for i in range(found):
+            R.reveal(r, "p1", f"p{i + 3}")
+        R.reveal(r, "p1", "p2")
+        s = score(r)
+        same(s["p2"], fakes - found, f"truth teller, {n} players, {found} found")
+        same(s["p1"], found + 1 if found == fakes else 0, f"guesser, {n} players, {found} found")
+        same(sum(s[f"p{i}"] for i in range(3, n + 1)), fakes - found, f"liars, {n} players")
+        r = new(n)
+        for i in range(found):
+            R.reveal(r, "p1", f"p{i + 3}")
+        R.stop(r, "p1")
+        same((score(r)["p1"], score(r)["p2"]), (found, 0), f"stopped, {n} players, {found} found")
 
 r = new()
 R.reveal(r, "p1", "p3"); R.reveal(r, "p1", "p4")

@@ -7,12 +7,12 @@
 5. Never spend Robux. Never change access or security settings.
 6. A picture after each finished piece, in the final look.
 
-## Points (his text)
+## Points (his advanced rules, 27 December 2026; they replace the basic ones)
 | Who | Points |
 |---|---|
 | Guesser | 1 per fake found, 1 more if the real one is last, 0 if the real one comes too early |
 | Liar | 1 if not revealed |
-| Truth teller | 1 if revealed too early, otherwise 0 |
+| Truth teller | when revealed: 1 for each fake that is still standing. Not revealed, or revealed last: 0 |
 
 The guesser may stop at any time and keep the points.
 

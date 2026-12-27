@@ -244,7 +244,7 @@ same(g.m.totals[guesser], 2, "total")
 g, guesser, real, liars = silent_game([3])
 g.do("reveal", guesser, liars[0])
 g.do("reveal", guesser, real)
-same([g.m.roundPoints[t] for t in [guesser, real] + liars], [0, 1, 0, 1, 1, 0], "a truth teller who answered still wins")
+same([g.m.roundPoints[t] for t in [guesser, real] + liars], [0, 3, 0, 1, 1, 0], "a truth teller who answered gets 1 per fake still standing")
 
 # Away: two missed turns in a row
 g = Game(6)

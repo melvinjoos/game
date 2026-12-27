@@ -81,7 +81,8 @@ function RoundRules.score(round)
 	end
 	for _, id in ipairs(round.tellers) do
 		if id == round.real then
-			points[id] = round.ending == "real_early" and 1 or 0
+			-- 1 point for each fake still standing. Found last or not at all: 0.
+			points[id] = round.revealed[id] and #round.tellers - 1 - round.fakesFound or 0
 		else
 			points[id] = round.revealed[id] and 0 or 1
 		end
