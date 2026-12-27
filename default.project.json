@@ -1,0 +1,23 @@
+{
+  "name": "Place1",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": { "Shared": { "$path": "src/shared" } },
+    "Workspace": {
+      "$properties": { "FilteringEnabled": true },
+      "Baseplate": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true, "Locked": true,
+          "Size": [512, 16, 512], "Position": [0, -8, 0],
+          "Color": [0.36, 0.36, 0.38], "Material": "Plastic"
+        }
+      },
+      "SpawnLocation": {
+        "$className": "SpawnLocation",
+        "$properties": { "Anchored": true, "Size": [12, 1, 12], "Position": [0, 0.5, 0], "Neutral": true }
+      }
+    },
+    "Lighting": { "$properties": { "ClockTime": 14, "Brightness": 2, "GlobalShadows": true } }
+  }
+}
