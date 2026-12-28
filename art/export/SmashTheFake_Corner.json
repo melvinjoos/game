@@ -1,0 +1,3719 @@
+{
+ "textures": "game/art/textures",
+ "scale": "1 unit = 1 stud; positions are Blender X, Y, Z (Z up). Roblox: X = X, Y = Z, Z = -Y",
+ "not_checked": "nothing of this was tried in Roblox Studio",
+ "secret": "load the meshes of file 'reveal' on the clients only after the reveal",
+ "meshes": [
+  {
+   "name": "Hall_Floor_floor_dark",
+   "file": "corner",
+   "position": [
+    0.0,
+    -5.0,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 128,
+   "color": "floor_dark_color.png",
+   "normal": "floor_dark_normal.png",
+   "roughness": "floor_dark_roughness.png",
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Box"
+  },
+  {
+   "name": "Hall_Floor_floor_pale",
+   "file": "corner",
+   "position": [
+    0.0,
+    -5.0,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 128,
+   "color": "floor_pale_color.png",
+   "normal": "floor_dark_normal.png",
+   "roughness": "floor_dark_roughness.png",
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Box"
+  },
+  {
+   "name": "Hall_Inlay",
+   "file": "corner",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 2,
+   "color": "hall_inlay_color.png",
+   "normal": "hall_inlay_normal.png",
+   "roughness": "hall_inlay_roughness.png",
+   "metalness": "hall_inlay_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Box"
+  },
+  {
+   "name": "Hall_Border",
+   "file": "corner",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 8,
+   "color": "hall_border_color.png",
+   "normal": "hall_border_normal.png",
+   "roughness": "hall_border_roughness.png",
+   "metalness": "hall_border_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Box"
+  },
+  {
+   "name": "Hall_Corners",
+   "file": "corner",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 8,
+   "color": "floor_dark_color.png",
+   "normal": "floor_dark_normal.png",
+   "roughness": "floor_dark_roughness.png",
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Box"
+  },
+  {
+   "name": "Hall_Stone",
+   "file": "corner",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 10,
+   "color": "wall_stone_color.png",
+   "normal": "wall_stone_normal.png",
+   "roughness": "wall_stone_roughness.png",
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Box"
+  },
+  {
+   "name": "Hall_RightStone",
+   "file": "corner",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 2,
+   "color": "wall_stone_color.png",
+   "normal": "wall_stone_normal.png",
+   "roughness": "wall_stone_roughness.png",
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Box"
+  },
+  {
+   "name": "Hall_FrontStone",
+   "file": "corner",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 2,
+   "color": "wall_stone_color.png",
+   "normal": "wall_stone_normal.png",
+   "roughness": "wall_stone_roughness.png",
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Box"
+  },
+  {
+   "name": "Hall_RightPlaster",
+   "file": "corner",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 2,
+   "color": "wall_plaster_color.png",
+   "normal": "wall_plaster_normal.png",
+   "roughness": "wall_plaster_roughness.png",
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Hall_FrontPlaster",
+   "file": "corner",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 2,
+   "color": "wall_plaster_color.png",
+   "normal": "wall_plaster_normal.png",
+   "roughness": "wall_plaster_roughness.png",
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Hall_Plaster",
+   "file": "corner",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 48,
+   "color": "wall_plaster_color.png",
+   "normal": "wall_plaster_normal.png",
+   "roughness": "wall_plaster_roughness.png",
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Hall_NextStone",
+   "file": "corner",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 4,
+   "color": "wall_stone_color.png",
+   "normal": "wall_stone_normal.png",
+   "roughness": "wall_stone_roughness.png",
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Box"
+  },
+  {
+   "name": "Hall_Ceiling",
+   "file": "corner",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 2,
+   "color": "wall_plaster_color.png",
+   "normal": "wall_plaster_normal.png",
+   "roughness": "wall_plaster_roughness.png",
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Box"
+  },
+  {
+   "name": "Hall_NextFloor",
+   "file": "corner",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 2,
+   "color": "floor_dark_color.png",
+   "normal": "floor_dark_normal.png",
+   "roughness": "floor_dark_roughness.png",
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Box"
+  },
+  {
+   "name": "Hall_Painting",
+   "file": "corner",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 2,
+   "color": "hall_painting_color.png",
+   "normal": "hall_painting_normal.png",
+   "roughness": "hall_painting_roughness.png",
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Hall_Glass",
+   "file": "corner",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 17,
+   "color": null,
+   "normal": null,
+   "roughness": null,
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0.94,
+   "material": "Glass",
+   "cast_shadow": false,
+   "collision": "Off",
+   "part_color": "#CFE4E4"
+  },
+  {
+   "name": "Hall_Back_Clay",
+   "file": "corner",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 336,
+   "color": "bricks_earth_color.png",
+   "normal": "bricks_hall_normal.png",
+   "roughness": "bricks_earth_roughness.png",
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Hall_Back_Stone",
+   "file": "corner",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 4856,
+   "color": "bricks_hall_color.png",
+   "normal": "bricks_hall_normal.png",
+   "roughness": "bricks_hall_roughness.png",
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Hull"
+  },
+  {
+   "name": "Hall_Back_Metal",
+   "file": "corner",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 9816,
+   "color": "bricks_metal_color.png",
+   "normal": "bricks_metal_normal.png",
+   "roughness": "bricks_metal_roughness.png",
+   "metalness": "bricks_metal_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Hall_Back_Glow",
+   "file": "corner",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 60,
+   "color": "bricks_sign_color.png",
+   "normal": "bricks_glaze_normal.png",
+   "roughness": "bricks_glaze_roughness.png",
+   "metalness": null,
+   "emissive": "bricks_sign_emissive.png",
+   "emissive_strength": 2,
+   "emissive_tint": [
+    255,
+    200,
+    110
+   ],
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": false,
+   "collision": "Off"
+  },
+  {
+   "name": "Hall_Ceiling_Stone",
+   "file": "corner",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 2696,
+   "color": "bricks_hall_color.png",
+   "normal": "bricks_hall_normal.png",
+   "roughness": "bricks_hall_roughness.png",
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Hall_Front_Stone",
+   "file": "corner",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 2622,
+   "color": "bricks_hall_color.png",
+   "normal": "bricks_hall_normal.png",
+   "roughness": "bricks_hall_roughness.png",
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Hall_Front_Metal",
+   "file": "corner",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 106,
+   "color": "bricks_metal_color.png",
+   "normal": "bricks_metal_normal.png",
+   "roughness": "bricks_metal_roughness.png",
+   "metalness": "bricks_metal_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Hall_Garden_Stone",
+   "file": "corner",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 3176,
+   "color": "bricks_hall_color.png",
+   "normal": "bricks_hall_normal.png",
+   "roughness": "bricks_hall_roughness.png",
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": false,
+   "collision": "Off"
+  },
+  {
+   "name": "Hall_Lamp_Glaze",
+   "file": "corner",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 576,
+   "color": "bricks_glaze_color.png",
+   "normal": "bricks_glaze_normal.png",
+   "roughness": "bricks_glaze_roughness.png",
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Hall_Lamp_Metal",
+   "file": "corner",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 4946,
+   "color": "bricks_metal_color.png",
+   "normal": "bricks_metal_normal.png",
+   "roughness": "bricks_metal_roughness.png",
+   "metalness": "bricks_metal_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Hall_Lamp_Glow",
+   "file": "corner",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 800,
+   "color": "bricks_sign_color.png",
+   "normal": "bricks_glaze_normal.png",
+   "roughness": "bricks_glaze_roughness.png",
+   "metalness": null,
+   "emissive": "bricks_sign_emissive.png",
+   "emissive_strength": 2,
+   "emissive_tint": [
+    255,
+    200,
+    110
+   ],
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": false,
+   "collision": "Off"
+  },
+  {
+   "name": "Hall_Left_Glaze",
+   "file": "corner",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 32,
+   "color": "bricks_glaze_color.png",
+   "normal": "bricks_glaze_normal.png",
+   "roughness": "bricks_glaze_roughness.png",
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Hull"
+  },
+  {
+   "name": "Hall_Left_Stone",
+   "file": "corner",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 8692,
+   "color": "bricks_hall_color.png",
+   "normal": "bricks_hall_normal.png",
+   "roughness": "bricks_hall_roughness.png",
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Hull"
+  },
+  {
+   "name": "Hall_Left_Metal",
+   "file": "corner",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 898,
+   "color": "bricks_metal_color.png",
+   "normal": "bricks_metal_normal.png",
+   "roughness": "bricks_metal_roughness.png",
+   "metalness": "bricks_metal_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Hull"
+  },
+  {
+   "name": "Hall_Right_Stone",
+   "file": "corner",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 1700,
+   "color": "bricks_hall_color.png",
+   "normal": "bricks_hall_normal.png",
+   "roughness": "bricks_hall_roughness.png",
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Hall_Right_Metal",
+   "file": "corner",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 20,
+   "color": "bricks_metal_color.png",
+   "normal": "bricks_metal_normal.png",
+   "roughness": "bricks_metal_roughness.png",
+   "metalness": "bricks_metal_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Hall_Column_Stone",
+   "file": "corner",
+   "position": [
+    14.5,
+    10.0,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 4986,
+   "color": "bricks_hall_color.png",
+   "normal": "bricks_hall_normal.png",
+   "roughness": "bricks_hall_roughness.png",
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Box"
+  },
+  {
+   "name": "Hall_Column_Metal",
+   "file": "corner",
+   "position": [
+    14.5,
+    10.0,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 198,
+   "color": "bricks_metal_color.png",
+   "normal": "bricks_metal_normal.png",
+   "roughness": "bricks_metal_roughness.png",
+   "metalness": "bricks_metal_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Box"
+  },
+  {
+   "name": "Hall_Capital_Metal",
+   "file": "corner",
+   "position": [
+    14.5,
+    10.0,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 752,
+   "color": "bricks_metal_color.png",
+   "normal": "bricks_metal_normal.png",
+   "roughness": "bricks_metal_roughness.png",
+   "metalness": "bricks_metal_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Hall_Capital_Stone",
+   "file": "corner",
+   "position": [
+    14.5,
+    10.0,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 2330,
+   "color": "bricks_hall_color.png",
+   "normal": "bricks_hall_normal.png",
+   "roughness": "bricks_hall_roughness.png",
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Hall_Column_Stone_2",
+   "file": "corner",
+   "position": [
+    -15.0,
+    7.5,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 4986,
+   "copy_of": "Hall_Column_Stone",
+   "color": "bricks_hall_color.png",
+   "normal": "bricks_hall_normal.png",
+   "roughness": "bricks_hall_roughness.png",
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Box"
+  },
+  {
+   "name": "Hall_Column_Metal_2",
+   "file": "corner",
+   "position": [
+    -15.0,
+    7.5,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 198,
+   "copy_of": "Hall_Column_Metal",
+   "color": "bricks_metal_color.png",
+   "normal": "bricks_metal_normal.png",
+   "roughness": "bricks_metal_roughness.png",
+   "metalness": "bricks_metal_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Box"
+  },
+  {
+   "name": "Hall_Capital_Metal_2",
+   "file": "corner",
+   "position": [
+    -15.0,
+    7.5,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 752,
+   "copy_of": "Hall_Capital_Metal",
+   "color": "bricks_metal_color.png",
+   "normal": "bricks_metal_normal.png",
+   "roughness": "bricks_metal_roughness.png",
+   "metalness": "bricks_metal_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Hall_Capital_Stone_2",
+   "file": "corner",
+   "position": [
+    -15.0,
+    7.5,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 2330,
+   "copy_of": "Hall_Capital_Stone",
+   "color": "bricks_hall_color.png",
+   "normal": "bricks_hall_normal.png",
+   "roughness": "bricks_hall_roughness.png",
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Hall_Column_Stone_3",
+   "file": "corner",
+   "position": [
+    15.0,
+    -16.5,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 4986,
+   "color": "bricks_hall_color.png",
+   "normal": "bricks_hall_normal.png",
+   "roughness": "bricks_hall_roughness.png",
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Box"
+  },
+  {
+   "name": "Hall_Column_Metal_3",
+   "file": "corner",
+   "position": [
+    15.0,
+    -16.5,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 198,
+   "copy_of": "Hall_Column_Metal",
+   "color": "bricks_metal_color.png",
+   "normal": "bricks_metal_normal.png",
+   "roughness": "bricks_metal_roughness.png",
+   "metalness": "bricks_metal_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Box"
+  },
+  {
+   "name": "Hall_Capital_Metal_3",
+   "file": "corner",
+   "position": [
+    15.0,
+    -16.5,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 752,
+   "copy_of": "Hall_Capital_Metal",
+   "color": "bricks_metal_color.png",
+   "normal": "bricks_metal_normal.png",
+   "roughness": "bricks_metal_roughness.png",
+   "metalness": "bricks_metal_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Hall_Capital_Stone_3",
+   "file": "corner",
+   "position": [
+    15.0,
+    -16.5,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 2330,
+   "copy_of": "Hall_Capital_Stone",
+   "color": "bricks_hall_color.png",
+   "normal": "bricks_hall_normal.png",
+   "roughness": "bricks_hall_roughness.png",
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Hall_Sconce_Metal",
+   "file": "corner",
+   "position": [
+    -15.5,
+    -7.25,
+    7.9
+   ],
+   "turn_z": 90.0,
+   "triangles": 1866,
+   "color": "bricks_metal_color.png",
+   "normal": "bricks_metal_normal.png",
+   "roughness": "bricks_metal_roughness.png",
+   "metalness": "bricks_metal_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Hall_Sconce_Glow",
+   "file": "corner",
+   "position": [
+    -15.5,
+    -7.25,
+    7.9
+   ],
+   "turn_z": 90.0,
+   "triangles": 460,
+   "color": "bricks_sign_color.png",
+   "normal": "bricks_glaze_normal.png",
+   "roughness": "bricks_glaze_roughness.png",
+   "metalness": null,
+   "emissive": "bricks_sign_emissive.png",
+   "emissive_strength": 2,
+   "emissive_tint": [
+    255,
+    200,
+    110
+   ],
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": false,
+   "collision": "Off"
+  },
+  {
+   "name": "Hall_Sconce_Metal_2",
+   "file": "corner",
+   "position": [
+    -15.5,
+    -18.75,
+    7.9
+   ],
+   "turn_z": 90.0,
+   "triangles": 1866,
+   "copy_of": "Hall_Sconce_Metal",
+   "color": "bricks_metal_color.png",
+   "normal": "bricks_metal_normal.png",
+   "roughness": "bricks_metal_roughness.png",
+   "metalness": "bricks_metal_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Hall_Sconce_Glow_2",
+   "file": "corner",
+   "position": [
+    -15.5,
+    -18.75,
+    7.9
+   ],
+   "turn_z": 90.0,
+   "triangles": 460,
+   "copy_of": "Hall_Sconce_Glow",
+   "color": "bricks_sign_color.png",
+   "normal": "bricks_glaze_normal.png",
+   "roughness": "bricks_glaze_roughness.png",
+   "metalness": null,
+   "emissive": "bricks_sign_emissive.png",
+   "emissive_strength": 2,
+   "emissive_tint": [
+    255,
+    200,
+    110
+   ],
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": false,
+   "collision": "Off"
+  },
+  {
+   "name": "Hall_Sconce_Metal_3",
+   "file": "corner",
+   "position": [
+    -17.0,
+    3.4,
+    10.1
+   ],
+   "turn_z": 90.0,
+   "triangles": 1866,
+   "copy_of": "Hall_Sconce_Metal",
+   "color": "bricks_metal_color.png",
+   "normal": "bricks_metal_normal.png",
+   "roughness": "bricks_metal_roughness.png",
+   "metalness": "bricks_metal_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Hall_Sconce_Glow_3",
+   "file": "corner",
+   "position": [
+    -17.0,
+    3.4,
+    10.1
+   ],
+   "turn_z": 90.0,
+   "triangles": 460,
+   "copy_of": "Hall_Sconce_Glow",
+   "color": "bricks_sign_color.png",
+   "normal": "bricks_glaze_normal.png",
+   "roughness": "bricks_glaze_roughness.png",
+   "metalness": null,
+   "emissive": "bricks_sign_emissive.png",
+   "emissive_strength": 2,
+   "emissive_tint": [
+    255,
+    200,
+    110
+   ],
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": false,
+   "collision": "Off"
+  },
+  {
+   "name": "Hall_Sconce_Metal_4",
+   "file": "corner",
+   "position": [
+    -29.0,
+    -10.5,
+    8.75
+   ],
+   "turn_z": 90.0,
+   "triangles": 1866,
+   "copy_of": "Hall_Sconce_Metal",
+   "color": "bricks_metal_color.png",
+   "normal": "bricks_metal_normal.png",
+   "roughness": "bricks_metal_roughness.png",
+   "metalness": "bricks_metal_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Hall_Sconce_Glow_4",
+   "file": "corner",
+   "position": [
+    -29.0,
+    -10.5,
+    8.75
+   ],
+   "turn_z": 90.0,
+   "triangles": 460,
+   "copy_of": "Hall_Sconce_Glow",
+   "color": "bricks_sign_color.png",
+   "normal": "bricks_glaze_normal.png",
+   "roughness": "bricks_glaze_roughness.png",
+   "metalness": null,
+   "emissive": "bricks_sign_emissive.png",
+   "emissive_strength": 2,
+   "emissive_tint": [
+    255,
+    200,
+    110
+   ],
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": false,
+   "collision": "Off"
+  },
+  {
+   "name": "Hall_Sconce_Metal_5",
+   "file": "corner",
+   "position": [
+    17.0,
+    -1.0,
+    10.1
+   ],
+   "turn_z": -90.0,
+   "triangles": 1866,
+   "copy_of": "Hall_Sconce_Metal",
+   "color": "bricks_metal_color.png",
+   "normal": "bricks_metal_normal.png",
+   "roughness": "bricks_metal_roughness.png",
+   "metalness": "bricks_metal_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Hall_Sconce_Glow_5",
+   "file": "corner",
+   "position": [
+    17.0,
+    -1.0,
+    10.1
+   ],
+   "turn_z": -90.0,
+   "triangles": 460,
+   "copy_of": "Hall_Sconce_Glow",
+   "color": "bricks_sign_color.png",
+   "normal": "bricks_glaze_normal.png",
+   "roughness": "bricks_glaze_roughness.png",
+   "metalness": null,
+   "emissive": "bricks_sign_emissive.png",
+   "emissive_strength": 2,
+   "emissive_tint": [
+    255,
+    200,
+    110
+   ],
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": false,
+   "collision": "Off"
+  },
+  {
+   "name": "Hall_Sconce_Metal_6",
+   "file": "corner",
+   "position": [
+    9.5,
+    -22.0,
+    10.1
+   ],
+   "turn_z": 180.0,
+   "triangles": 1866,
+   "copy_of": "Hall_Sconce_Metal",
+   "color": "bricks_metal_color.png",
+   "normal": "bricks_metal_normal.png",
+   "roughness": "bricks_metal_roughness.png",
+   "metalness": "bricks_metal_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Hall_Sconce_Glow_6",
+   "file": "corner",
+   "position": [
+    9.5,
+    -22.0,
+    10.1
+   ],
+   "turn_z": 180.0,
+   "triangles": 460,
+   "copy_of": "Hall_Sconce_Glow",
+   "color": "bricks_sign_color.png",
+   "normal": "bricks_glaze_normal.png",
+   "roughness": "bricks_glaze_roughness.png",
+   "metalness": null,
+   "emissive": "bricks_sign_emissive.png",
+   "emissive_strength": 2,
+   "emissive_tint": [
+    255,
+    200,
+    110
+   ],
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": false,
+   "collision": "Off"
+  },
+  {
+   "name": "Hall_Sconce_Metal_7",
+   "file": "corner",
+   "position": [
+    -9.5,
+    -22.0,
+    10.1
+   ],
+   "turn_z": 180.0,
+   "triangles": 1866,
+   "copy_of": "Hall_Sconce_Metal",
+   "color": "bricks_metal_color.png",
+   "normal": "bricks_metal_normal.png",
+   "roughness": "bricks_metal_roughness.png",
+   "metalness": "bricks_metal_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Hall_Sconce_Glow_7",
+   "file": "corner",
+   "position": [
+    -9.5,
+    -22.0,
+    10.1
+   ],
+   "turn_z": 180.0,
+   "triangles": 460,
+   "copy_of": "Hall_Sconce_Glow",
+   "color": "bricks_sign_color.png",
+   "normal": "bricks_glaze_normal.png",
+   "roughness": "bricks_glaze_roughness.png",
+   "metalness": null,
+   "emissive": "bricks_sign_emissive.png",
+   "emissive_strength": 2,
+   "emissive_tint": [
+    255,
+    200,
+    110
+   ],
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": false,
+   "collision": "Off"
+  },
+  {
+   "name": "Hall_Bench_Metal",
+   "file": "corner",
+   "position": [
+    15.75,
+    3.4,
+    0.0
+   ],
+   "turn_z": -90.0,
+   "triangles": 64,
+   "color": "bricks_metal_color.png",
+   "normal": "bricks_metal_normal.png",
+   "roughness": "bricks_metal_roughness.png",
+   "metalness": "bricks_metal_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Box"
+  },
+  {
+   "name": "Hall_Bench_Stone",
+   "file": "corner",
+   "position": [
+    15.75,
+    3.4,
+    0.0
+   ],
+   "turn_z": -90.0,
+   "triangles": 498,
+   "color": "bricks_hall_color.png",
+   "normal": "bricks_hall_normal.png",
+   "roughness": "bricks_hall_roughness.png",
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Box"
+  },
+  {
+   "name": "Hall_Bench_Clay",
+   "file": "corner",
+   "position": [
+    15.75,
+    3.4,
+    0.0
+   ],
+   "turn_z": -90.0,
+   "triangles": 212,
+   "color": "bricks_earth_color.png",
+   "normal": "bricks_hall_normal.png",
+   "roughness": "bricks_earth_roughness.png",
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Box"
+  },
+  {
+   "name": "Hall_Bench_Metal_2",
+   "file": "corner",
+   "position": [
+    0.0,
+    -20.75,
+    0.0
+   ],
+   "turn_z": 180.0,
+   "triangles": 64,
+   "color": "bricks_metal_color.png",
+   "normal": "bricks_metal_normal.png",
+   "roughness": "bricks_metal_roughness.png",
+   "metalness": "bricks_metal_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Box"
+  },
+  {
+   "name": "Hall_Bench_Stone_2",
+   "file": "corner",
+   "position": [
+    0.0,
+    -20.75,
+    0.0
+   ],
+   "turn_z": 180.0,
+   "triangles": 498,
+   "copy_of": "Hall_Bench_Stone",
+   "color": "bricks_hall_color.png",
+   "normal": "bricks_hall_normal.png",
+   "roughness": "bricks_hall_roughness.png",
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Box"
+  },
+  {
+   "name": "Hall_Bench_Clay_2",
+   "file": "corner",
+   "position": [
+    0.0,
+    -20.75,
+    0.0
+   ],
+   "turn_z": 180.0,
+   "triangles": 212,
+   "color": "bricks_earth_color.png",
+   "normal": "bricks_hall_normal.png",
+   "roughness": "bricks_earth_roughness.png",
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Box"
+  },
+  {
+   "name": "Hall_Plant_Metal",
+   "file": "corner",
+   "position": [
+    15.0,
+    6.5,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 242,
+   "color": "bricks_metal_color.png",
+   "normal": "bricks_metal_normal.png",
+   "roughness": "bricks_metal_roughness.png",
+   "metalness": "bricks_metal_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Hull"
+  },
+  {
+   "name": "Hall_Plant_Glaze",
+   "file": "corner",
+   "position": [
+    15.0,
+    6.5,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 474,
+   "color": "bricks_glaze_color.png",
+   "normal": "bricks_glaze_normal.png",
+   "roughness": "bricks_glaze_roughness.png",
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Hull"
+  },
+  {
+   "name": "Hall_Plant_Stone",
+   "file": "corner",
+   "position": [
+    15.0,
+    6.5,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 220,
+   "color": "bricks_hall_color.png",
+   "normal": "bricks_hall_normal.png",
+   "roughness": "bricks_hall_roughness.png",
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Hull"
+  },
+  {
+   "name": "Hall_Plant_Clay",
+   "file": "corner",
+   "position": [
+    15.0,
+    6.5,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 4140,
+   "color": "bricks_earth_color.png",
+   "normal": "bricks_hall_normal.png",
+   "roughness": "bricks_earth_roughness.png",
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Hull"
+  },
+  {
+   "name": "Hall_Plant_Metal_2",
+   "file": "corner",
+   "position": [
+    -15.4,
+    3.1,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 242,
+   "copy_of": "Hall_Plant_Metal",
+   "color": "bricks_metal_color.png",
+   "normal": "bricks_metal_normal.png",
+   "roughness": "bricks_metal_roughness.png",
+   "metalness": "bricks_metal_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Hull"
+  },
+  {
+   "name": "Hall_Plant_Glaze_2",
+   "file": "corner",
+   "position": [
+    -15.4,
+    3.1,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 474,
+   "color": "bricks_glaze_color.png",
+   "normal": "bricks_glaze_normal.png",
+   "roughness": "bricks_glaze_roughness.png",
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Hull"
+  },
+  {
+   "name": "Hall_Plant_Stone_2",
+   "file": "corner",
+   "position": [
+    -15.4,
+    3.1,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 220,
+   "color": "bricks_hall_color.png",
+   "normal": "bricks_hall_normal.png",
+   "roughness": "bricks_hall_roughness.png",
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Hull"
+  },
+  {
+   "name": "Hall_Plant_Clay_2",
+   "file": "corner",
+   "position": [
+    -15.4,
+    3.1,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 4140,
+   "copy_of": "Hall_Plant_Clay",
+   "color": "bricks_earth_color.png",
+   "normal": "bricks_hall_normal.png",
+   "roughness": "bricks_earth_roughness.png",
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Hull"
+  },
+  {
+   "name": "Hall_Plant_Metal_3",
+   "file": "corner",
+   "position": [
+    -12.9,
+    -20.0,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 242,
+   "copy_of": "Hall_Plant_Metal",
+   "color": "bricks_metal_color.png",
+   "normal": "bricks_metal_normal.png",
+   "roughness": "bricks_metal_roughness.png",
+   "metalness": "bricks_metal_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Hull"
+  },
+  {
+   "name": "Hall_Plant_Glaze_3",
+   "file": "corner",
+   "position": [
+    -12.9,
+    -20.0,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 474,
+   "copy_of": "Hall_Plant_Glaze_2",
+   "color": "bricks_glaze_color.png",
+   "normal": "bricks_glaze_normal.png",
+   "roughness": "bricks_glaze_roughness.png",
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Hull"
+  },
+  {
+   "name": "Hall_Plant_Stone_3",
+   "file": "corner",
+   "position": [
+    -12.9,
+    -20.0,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 220,
+   "copy_of": "Hall_Plant_Stone_2",
+   "color": "bricks_hall_color.png",
+   "normal": "bricks_hall_normal.png",
+   "roughness": "bricks_hall_roughness.png",
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Hull"
+  },
+  {
+   "name": "Hall_Plant_Clay_3",
+   "file": "corner",
+   "position": [
+    -12.9,
+    -20.0,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 4140,
+   "color": "bricks_earth_color.png",
+   "normal": "bricks_hall_normal.png",
+   "roughness": "bricks_earth_roughness.png",
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Hull"
+  },
+  {
+   "name": "Stand_1_Label",
+   "file": "corner",
+   "position": [
+    -13.347,
+    -4.334,
+    0.0
+   ],
+   "turn_z": 67.0,
+   "triangles": 2,
+   "color": "treasures_label_color.png",
+   "normal": "treasures_label_normal.png",
+   "roughness": "treasures_label_roughness.png",
+   "metalness": "treasures_label_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Box"
+  },
+  {
+   "name": "Stand_1_Stone",
+   "file": "corner",
+   "position": [
+    -13.347,
+    -4.334,
+    0.0
+   ],
+   "turn_z": 67.0,
+   "triangles": 2004,
+   "color": "bricks_hall_color.png",
+   "normal": "bricks_hall_normal.png",
+   "roughness": "bricks_hall_roughness.png",
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Box"
+  },
+  {
+   "name": "Stand_1_Metal",
+   "file": "corner",
+   "position": [
+    -13.347,
+    -4.334,
+    0.0
+   ],
+   "turn_z": 67.0,
+   "triangles": 1242,
+   "color": "bricks_metal_color.png",
+   "normal": "bricks_metal_normal.png",
+   "roughness": "bricks_metal_roughness.png",
+   "metalness": "bricks_metal_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Box"
+  },
+  {
+   "name": "Stand_1_Glow",
+   "file": "corner",
+   "position": [
+    -13.347,
+    -4.334,
+    0.0
+   ],
+   "turn_z": 67.0,
+   "triangles": 70,
+   "color": "bricks_sign_color.png",
+   "normal": "bricks_glaze_normal.png",
+   "roughness": "bricks_glaze_roughness.png",
+   "metalness": null,
+   "emissive": "bricks_sign_emissive.png",
+   "emissive_strength": 2,
+   "emissive_tint": [
+    255,
+    200,
+    110
+   ],
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": false,
+   "collision": "Box"
+  },
+  {
+   "name": "Treasure_Ram_Stone",
+   "file": "corner",
+   "position": [
+    -13.347,
+    -4.334,
+    3.0
+   ],
+   "turn_z": 67.0,
+   "triangles": 406,
+   "color": "bricks_hall_color.png",
+   "normal": "bricks_hall_normal.png",
+   "roughness": "bricks_hall_roughness.png",
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Treasure_Ram_Metal",
+   "file": "corner",
+   "position": [
+    -13.347,
+    -4.334,
+    3.0
+   ],
+   "turn_z": 67.0,
+   "triangles": 3720,
+   "color": "bricks_metal_color.png",
+   "normal": "bricks_metal_normal.png",
+   "roughness": "bricks_metal_roughness.png",
+   "metalness": "bricks_metal_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Treasure_Ram_Clay",
+   "file": "corner",
+   "position": [
+    -13.347,
+    -4.334,
+    3.0
+   ],
+   "turn_z": 67.0,
+   "triangles": 12,
+   "color": "bricks_earth_color.png",
+   "normal": "bricks_hall_normal.png",
+   "roughness": "bricks_earth_roughness.png",
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Treasure_Ram_Glaze",
+   "file": "corner",
+   "position": [
+    -13.347,
+    -4.334,
+    3.0
+   ],
+   "turn_z": 67.0,
+   "triangles": 2122,
+   "color": "bricks_glaze_color.png",
+   "normal": "bricks_glaze_normal.png",
+   "roughness": "bricks_glaze_roughness.png",
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Stand_2_Label",
+   "file": "corner",
+   "position": [
+    -8.003,
+    2.091,
+    0.0
+   ],
+   "turn_z": 33.5,
+   "triangles": 2,
+   "color": "treasures_label_color.png",
+   "normal": "treasures_label_normal.png",
+   "roughness": "treasures_label_roughness.png",
+   "metalness": "treasures_label_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Box"
+  },
+  {
+   "name": "Stand_2_Stone",
+   "file": "corner",
+   "position": [
+    -8.003,
+    2.091,
+    0.0
+   ],
+   "turn_z": 33.5,
+   "triangles": 2004,
+   "copy_of": "Stand_1_Stone",
+   "color": "bricks_hall_color.png",
+   "normal": "bricks_hall_normal.png",
+   "roughness": "bricks_hall_roughness.png",
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Box"
+  },
+  {
+   "name": "Stand_2_Metal",
+   "file": "corner",
+   "position": [
+    -8.003,
+    2.091,
+    0.0
+   ],
+   "turn_z": 33.5,
+   "triangles": 1242,
+   "copy_of": "Stand_1_Metal",
+   "color": "bricks_metal_color.png",
+   "normal": "bricks_metal_normal.png",
+   "roughness": "bricks_metal_roughness.png",
+   "metalness": "bricks_metal_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Box"
+  },
+  {
+   "name": "Stand_2_Glow",
+   "file": "corner",
+   "position": [
+    -8.003,
+    2.091,
+    0.0
+   ],
+   "turn_z": 33.5,
+   "triangles": 70,
+   "copy_of": "Stand_1_Glow",
+   "color": "bricks_sign_color.png",
+   "normal": "bricks_glaze_normal.png",
+   "roughness": "bricks_glaze_roughness.png",
+   "metalness": null,
+   "emissive": "bricks_sign_emissive.png",
+   "emissive_strength": 2,
+   "emissive_tint": [
+    255,
+    200,
+    110
+   ],
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": false,
+   "collision": "Box"
+  },
+  {
+   "name": "Treasure_King_Stone",
+   "file": "corner",
+   "position": [
+    -8.003,
+    2.091,
+    3.0
+   ],
+   "turn_z": 33.5,
+   "triangles": 4310,
+   "color": "bricks_hall_color.png",
+   "normal": "bricks_hall_normal.png",
+   "roughness": "bricks_hall_roughness.png",
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Treasure_King_Clay",
+   "file": "corner",
+   "position": [
+    -8.003,
+    2.091,
+    3.0
+   ],
+   "turn_z": 33.5,
+   "triangles": 822,
+   "color": "bricks_earth_color.png",
+   "normal": "bricks_hall_normal.png",
+   "roughness": "bricks_earth_roughness.png",
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Treasure_King_Metal",
+   "file": "corner",
+   "position": [
+    -8.003,
+    2.091,
+    3.0
+   ],
+   "turn_z": 33.5,
+   "triangles": 1008,
+   "color": "bricks_metal_color.png",
+   "normal": "bricks_metal_normal.png",
+   "roughness": "bricks_metal_roughness.png",
+   "metalness": "bricks_metal_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Stand_4_Label",
+   "file": "corner",
+   "position": [
+    8.003,
+    2.091,
+    0.0
+   ],
+   "turn_z": -33.5,
+   "triangles": 2,
+   "color": "treasures_label_color.png",
+   "normal": "treasures_label_normal.png",
+   "roughness": "treasures_label_roughness.png",
+   "metalness": "treasures_label_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Box"
+  },
+  {
+   "name": "Stand_4_Stone",
+   "file": "corner",
+   "position": [
+    8.003,
+    2.091,
+    0.0
+   ],
+   "turn_z": -33.5,
+   "triangles": 2004,
+   "copy_of": "Stand_1_Stone",
+   "color": "bricks_hall_color.png",
+   "normal": "bricks_hall_normal.png",
+   "roughness": "bricks_hall_roughness.png",
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Box"
+  },
+  {
+   "name": "Stand_4_Metal",
+   "file": "corner",
+   "position": [
+    8.003,
+    2.091,
+    0.0
+   ],
+   "turn_z": -33.5,
+   "triangles": 1242,
+   "copy_of": "Stand_1_Metal",
+   "color": "bricks_metal_color.png",
+   "normal": "bricks_metal_normal.png",
+   "roughness": "bricks_metal_roughness.png",
+   "metalness": "bricks_metal_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Box"
+  },
+  {
+   "name": "Stand_4_Glow",
+   "file": "corner",
+   "position": [
+    8.003,
+    2.091,
+    0.0
+   ],
+   "turn_z": -33.5,
+   "triangles": 70,
+   "copy_of": "Stand_1_Glow",
+   "color": "bricks_sign_color.png",
+   "normal": "bricks_glaze_normal.png",
+   "roughness": "bricks_glaze_roughness.png",
+   "metalness": null,
+   "emissive": "bricks_sign_emissive.png",
+   "emissive_strength": 2,
+   "emissive_tint": [
+    255,
+    200,
+    110
+   ],
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": false,
+   "collision": "Box"
+  },
+  {
+   "name": "Treasure_Egg_Metal",
+   "file": "corner",
+   "position": [
+    8.003,
+    2.091,
+    3.0
+   ],
+   "turn_z": -33.5,
+   "triangles": 4034,
+   "color": "bricks_metal_color.png",
+   "normal": "bricks_metal_normal.png",
+   "roughness": "bricks_metal_roughness.png",
+   "metalness": "bricks_metal_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Treasure_Egg_Glaze",
+   "file": "corner",
+   "position": [
+    8.003,
+    2.091,
+    3.0
+   ],
+   "turn_z": -33.5,
+   "triangles": 1470,
+   "color": "bricks_glaze_color.png",
+   "normal": "bricks_glaze_normal.png",
+   "roughness": "bricks_glaze_roughness.png",
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Treasure_Egg_Clay",
+   "file": "corner",
+   "position": [
+    8.003,
+    2.091,
+    3.0
+   ],
+   "turn_z": -33.5,
+   "triangles": 88,
+   "color": "bricks_earth_color.png",
+   "normal": "bricks_hall_normal.png",
+   "roughness": "bricks_earth_roughness.png",
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Treasure_Egg_Key_Metal",
+   "file": "corner",
+   "position": [
+    8.003,
+    2.091,
+    3.0
+   ],
+   "turn_z": -33.5,
+   "triangles": 252,
+   "color": "bricks_metal_color.png",
+   "normal": "bricks_metal_normal.png",
+   "roughness": "bricks_metal_roughness.png",
+   "metalness": "bricks_metal_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Stand_5_Label",
+   "file": "corner",
+   "position": [
+    13.347,
+    -4.334,
+    0.0
+   ],
+   "turn_z": -67.0,
+   "triangles": 2,
+   "color": "treasures_label_color.png",
+   "normal": "treasures_label_normal.png",
+   "roughness": "treasures_label_roughness.png",
+   "metalness": "treasures_label_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Box"
+  },
+  {
+   "name": "Stand_5_Stone",
+   "file": "corner",
+   "position": [
+    13.347,
+    -4.334,
+    0.0
+   ],
+   "turn_z": -67.0,
+   "triangles": 2004,
+   "copy_of": "Stand_1_Stone",
+   "color": "bricks_hall_color.png",
+   "normal": "bricks_hall_normal.png",
+   "roughness": "bricks_hall_roughness.png",
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Box"
+  },
+  {
+   "name": "Stand_5_Metal",
+   "file": "corner",
+   "position": [
+    13.347,
+    -4.334,
+    0.0
+   ],
+   "turn_z": -67.0,
+   "triangles": 1242,
+   "copy_of": "Stand_1_Metal",
+   "color": "bricks_metal_color.png",
+   "normal": "bricks_metal_normal.png",
+   "roughness": "bricks_metal_roughness.png",
+   "metalness": "bricks_metal_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Box"
+  },
+  {
+   "name": "Stand_5_Glow",
+   "file": "corner",
+   "position": [
+    13.347,
+    -4.334,
+    0.0
+   ],
+   "turn_z": -67.0,
+   "triangles": 70,
+   "copy_of": "Stand_1_Glow",
+   "color": "bricks_sign_color.png",
+   "normal": "bricks_glaze_normal.png",
+   "roughness": "bricks_glaze_roughness.png",
+   "metalness": null,
+   "emissive": "bricks_sign_emissive.png",
+   "emissive_strength": 2,
+   "emissive_tint": [
+    255,
+    200,
+    110
+   ],
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": false,
+   "collision": "Box"
+  },
+  {
+   "name": "Treasure_StagVase_Metal",
+   "file": "corner",
+   "position": [
+    13.347,
+    -4.334,
+    3.0
+   ],
+   "turn_z": -67.0,
+   "triangles": 1236,
+   "color": "bricks_metal_color.png",
+   "normal": "bricks_metal_normal.png",
+   "roughness": "bricks_metal_roughness.png",
+   "metalness": "bricks_metal_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Treasure_StagVase_Glaze",
+   "file": "corner",
+   "position": [
+    13.347,
+    -4.334,
+    3.0
+   ],
+   "turn_z": -67.0,
+   "triangles": 3928,
+   "color": "bricks_glaze_color.png",
+   "normal": "bricks_glaze_normal.png",
+   "roughness": "bricks_glaze_roughness.png",
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Treasure_StagVase_Clay",
+   "file": "corner",
+   "position": [
+    13.347,
+    -4.334,
+    3.0
+   ],
+   "turn_z": -67.0,
+   "triangles": 698,
+   "color": "bricks_earth_color.png",
+   "normal": "bricks_hall_normal.png",
+   "roughness": "bricks_earth_roughness.png",
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Hammer_Steel",
+   "file": "corner",
+   "position": [
+    -2.905,
+    2.476,
+    3.247
+   ],
+   "turn_z": 120.0,
+   "triangles": 460,
+   "color": "smash_bricks_color.png",
+   "normal": "smash_bricks_normal.png",
+   "roughness": "smash_bricks_roughness.png",
+   "metalness": "smash_bricks_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Hammer_Fine_Metal",
+   "file": "corner",
+   "position": [
+    -2.905,
+    2.476,
+    3.247
+   ],
+   "turn_z": 120.0,
+   "triangles": 1230,
+   "color": "bricks_metal_color.png",
+   "normal": "bricks_metal_normal.png",
+   "roughness": "bricks_metal_roughness.png",
+   "metalness": "bricks_metal_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Hammer_Fine_Steel",
+   "file": "corner",
+   "position": [
+    -2.905,
+    2.476,
+    3.247
+   ],
+   "turn_z": 120.0,
+   "triangles": 510,
+   "color": "smash_bricks_color.png",
+   "normal": "smash_bricks_normal.png",
+   "roughness": "smash_bricks_roughness.png",
+   "metalness": "smash_bricks_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Hammer_Fine_Stone",
+   "file": "corner",
+   "position": [
+    -2.905,
+    2.476,
+    3.247
+   ],
+   "turn_z": 120.0,
+   "triangles": 184,
+   "color": "bricks_hall_color.png",
+   "normal": "bricks_hall_normal.png",
+   "roughness": "bricks_hall_roughness.png",
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Hammer_Fine_Glaze",
+   "file": "corner",
+   "position": [
+    -2.905,
+    2.476,
+    3.247
+   ],
+   "turn_z": 120.0,
+   "triangles": 64,
+   "color": "bricks_glaze_color.png",
+   "normal": "bricks_glaze_normal.png",
+   "roughness": "bricks_glaze_roughness.png",
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Curator",
+   "file": "corner",
+   "position": [
+    7.25,
+    8.6,
+    1.52
+   ],
+   "turn_z": -14.0,
+   "triangles": 1012,
+   "color": "curator_bricks_color.png",
+   "normal": "curator_bricks_normal.png",
+   "roughness": "curator_bricks_roughness.png",
+   "metalness": "curator_bricks_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Curator_Head",
+   "file": "corner",
+   "position": [
+    7.245,
+    8.581,
+    4.22
+   ],
+   "turn_z": -8.0,
+   "triangles": 1518,
+   "color": "curator_bricks_color.png",
+   "normal": "curator_bricks_normal.png",
+   "roughness": "curator_bricks_roughness.png",
+   "metalness": "curator_bricks_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Curator_Tails",
+   "file": "corner",
+   "position": [
+    7.4,
+    9.202,
+    1.77
+   ],
+   "turn_z": -14.0,
+   "triangles": 364,
+   "color": "curator_bricks_color.png",
+   "normal": "curator_bricks_normal.png",
+   "roughness": "curator_bricks_roughness.png",
+   "metalness": "curator_bricks_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Curator_LegL",
+   "file": "corner",
+   "position": [
+    7.886,
+    8.421,
+    1.75
+   ],
+   "turn_z": 2.0,
+   "triangles": 592,
+   "color": "curator_bricks_color.png",
+   "normal": "curator_bricks_normal.png",
+   "roughness": "curator_bricks_roughness.png",
+   "metalness": "curator_bricks_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Curator_ArmL",
+   "file": "corner",
+   "position": [
+    8.453,
+    8.3,
+    3.74
+   ],
+   "turn_z": 27.37,
+   "triangles": 156,
+   "color": "curator_bricks_color.png",
+   "normal": "curator_bricks_normal.png",
+   "roughness": "curator_bricks_roughness.png",
+   "metalness": "curator_bricks_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Curator_ForearmL",
+   "file": "corner",
+   "position": [
+    9.516,
+    7.685,
+    3.44
+   ],
+   "turn_z": 0.04,
+   "triangles": 296,
+   "color": "curator_bricks_color.png",
+   "normal": "curator_bricks_normal.png",
+   "roughness": "curator_bricks_roughness.png",
+   "metalness": "curator_bricks_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Curator_HandL",
+   "file": "corner",
+   "position": [
+    9.06,
+    7.51,
+    4.44
+   ],
+   "turn_z": 8.48,
+   "triangles": 204,
+   "color": "curator_bricks_color.png",
+   "normal": "curator_bricks_normal.png",
+   "roughness": "curator_bricks_roughness.png",
+   "metalness": "curator_bricks_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Curator_LegR",
+   "file": "corner",
+   "position": [
+    6.624,
+    8.818,
+    1.75
+   ],
+   "turn_z": -36.0,
+   "triangles": 580,
+   "color": "curator_bricks_color.png",
+   "normal": "curator_bricks_normal.png",
+   "roughness": "curator_bricks_roughness.png",
+   "metalness": "curator_bricks_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Curator_ArmR",
+   "file": "corner",
+   "position": [
+    6.047,
+    8.9,
+    3.74
+   ],
+   "turn_z": -70.54,
+   "triangles": 158,
+   "color": "curator_bricks_color.png",
+   "normal": "curator_bricks_normal.png",
+   "roughness": "curator_bricks_roughness.png",
+   "metalness": "curator_bricks_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Curator_ForearmR",
+   "file": "corner",
+   "position": [
+    4.849,
+    8.89,
+    3.6
+   ],
+   "turn_z": -28.04,
+   "triangles": 286,
+   "color": "curator_bricks_color.png",
+   "normal": "curator_bricks_normal.png",
+   "roughness": "curator_bricks_roughness.png",
+   "metalness": "curator_bricks_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Curator_HandR",
+   "file": "corner",
+   "position": [
+    5.208,
+    8.511,
+    4.58
+   ],
+   "turn_z": -36.64,
+   "triangles": 206,
+   "color": "curator_bricks_color.png",
+   "normal": "curator_bricks_normal.png",
+   "roughness": "curator_bricks_roughness.png",
+   "metalness": "curator_bricks_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Stand_3_Label",
+   "file": "corner",
+   "position": [
+    0.0,
+    4.5,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 2,
+   "color": "treasures_label_color.png",
+   "normal": "treasures_label_normal.png",
+   "roughness": "treasures_label_roughness.png",
+   "metalness": "treasures_label_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Box"
+  },
+  {
+   "name": "Stand_3_Stone",
+   "file": "corner",
+   "position": [
+    0.0,
+    4.5,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 2004,
+   "copy_of": "Stand_1_Stone",
+   "color": "bricks_hall_color.png",
+   "normal": "bricks_hall_normal.png",
+   "roughness": "bricks_hall_roughness.png",
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Box"
+  },
+  {
+   "name": "Stand_3_Metal",
+   "file": "corner",
+   "position": [
+    0.0,
+    4.5,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 1242,
+   "copy_of": "Stand_1_Metal",
+   "color": "bricks_metal_color.png",
+   "normal": "bricks_metal_normal.png",
+   "roughness": "bricks_metal_roughness.png",
+   "metalness": "bricks_metal_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Box"
+  },
+  {
+   "name": "Stand_3_Glow",
+   "file": "corner",
+   "position": [
+    0.0,
+    4.5,
+    0.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 70,
+   "copy_of": "Stand_1_Glow",
+   "color": "bricks_sign_color.png",
+   "normal": "bricks_glaze_normal.png",
+   "roughness": "bricks_glaze_roughness.png",
+   "metalness": null,
+   "emissive": "bricks_sign_emissive.png",
+   "emissive_strength": 2,
+   "emissive_tint": [
+    255,
+    200,
+    110
+   ],
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": false,
+   "collision": "Box"
+  },
+  {
+   "name": "Treasure_RingVase",
+   "file": "corner",
+   "position": [
+    0.0,
+    4.5,
+    3.0
+   ],
+   "turn_z": 0.0,
+   "triangles": 6292,
+   "color": "vase_bricks_color.png",
+   "normal": "vase_bricks_normal.png",
+   "roughness": "vase_bricks_roughness.png",
+   "metalness": "vase_bricks_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Sky_Moon",
+   "file": "corner",
+   "position": [
+    34.5,
+    102.0,
+    27.5
+   ],
+   "turn_z": 0.0,
+   "triangles": 3968,
+   "color": "moon_color.png",
+   "normal": null,
+   "roughness": null,
+   "metalness": null,
+   "emissive": "moon_color.png (its own light: SurfaceGui, Neon or emissive map; try in Studio)",
+   "emissive_strength": 1.35,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": false,
+   "collision": "Off"
+  },
+  {
+   "name": "Sky_MoonGlow",
+   "file": "corner",
+   "position": [
+    34.992,
+    103.597,
+    27.814
+   ],
+   "turn_z": 0.0,
+   "triangles": 2,
+   "color": "moon_glow.png",
+   "normal": null,
+   "roughness": null,
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 1,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": false,
+   "collision": "Off",
+   "alpha_mode": "Transparency"
+  },
+  {
+   "name": "Reveal_VaseFoot",
+   "file": "reveal",
+   "position": [
+    0.0,
+    4.5,
+    3.0
+   ],
+   "turn_z": 24.0,
+   "triangles": 2466,
+   "color": "vase_bricks_color.png",
+   "normal": "vase_bricks_normal.png",
+   "roughness": "vase_bricks_roughness.png",
+   "metalness": "vase_bricks_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Reveal_ShardLip",
+   "file": "reveal",
+   "position": [
+    0.921,
+    4.731,
+    8.596
+   ],
+   "turn_z": 24.0,
+   "triangles": 968,
+   "color": "vase_bricks_color.png",
+   "normal": "vase_bricks_normal.png",
+   "roughness": "vase_bricks_roughness.png",
+   "metalness": "vase_bricks_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Reveal_ShardCrest",
+   "file": "reveal",
+   "position": [
+    -1.205,
+    5.713,
+    8.725
+   ],
+   "turn_z": 24.0,
+   "triangles": 788,
+   "color": "vase_bricks_color.png",
+   "normal": "vase_bricks_normal.png",
+   "roughness": "vase_bricks_roughness.png",
+   "metalness": "vase_bricks_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Reveal_ShardHandle",
+   "file": "reveal",
+   "position": [
+    2.14,
+    5.869,
+    6.803
+   ],
+   "turn_z": 24.0,
+   "triangles": 862,
+   "color": "vase_bricks_color.png",
+   "normal": "vase_bricks_normal.png",
+   "roughness": "vase_bricks_roughness.png",
+   "metalness": "vase_bricks_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Reveal_ShardBelly",
+   "file": "reveal",
+   "position": [
+    1.844,
+    2.713,
+    5.352
+   ],
+   "turn_z": 24.0,
+   "triangles": 1088,
+   "color": "vase_bricks_color.png",
+   "normal": "vase_bricks_normal.png",
+   "roughness": "vase_bricks_roughness.png",
+   "metalness": "vase_bricks_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Reveal_ShardBack",
+   "file": "reveal",
+   "position": [
+    0.315,
+    6.971,
+    5.061
+   ],
+   "turn_z": 24.0,
+   "triangles": 650,
+   "color": "vase_bricks_color.png",
+   "normal": "vase_bricks_normal.png",
+   "roughness": "vase_bricks_roughness.png",
+   "metalness": "vase_bricks_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Reveal_Piece06",
+   "file": "reveal",
+   "position": [
+    2.193,
+    4.665,
+    4.171
+   ],
+   "turn_z": 24.0,
+   "triangles": 92,
+   "color": "vase_bricks_color.png",
+   "normal": "vase_bricks_normal.png",
+   "roughness": "vase_bricks_roughness.png",
+   "metalness": "vase_bricks_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Reveal_Piece07",
+   "file": "reveal",
+   "position": [
+    0.186,
+    5.934,
+    5.488
+   ],
+   "turn_z": 24.0,
+   "triangles": 100,
+   "color": "vase_bricks_color.png",
+   "normal": "vase_bricks_normal.png",
+   "roughness": "vase_bricks_roughness.png",
+   "metalness": "vase_bricks_metalness.png",
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": true,
+   "collision": "Off"
+  },
+  {
+   "name": "Reveal_VasePowder",
+   "file": "reveal",
+   "position": [
+    0.0,
+    4.5,
+    3.0
+   ],
+   "turn_z": 24.0,
+   "triangles": 4,
+   "color": "smash_powder_color.png",
+   "normal": null,
+   "roughness": null,
+   "metalness": null,
+   "emissive": null,
+   "emissive_strength": 0,
+   "emissive_tint": null,
+   "transparency": 0,
+   "material": "SurfaceAppearance",
+   "cast_shadow": false,
+   "collision": "Off",
+   "alpha_mode": "Transparency"
+  }
+ ],
+ "lights": [
+  {
+   "name": "Moonlight",
+   "type": "Lighting",
+   "color": "#8DBCEB",
+   "shadows": true,
+   "phone": true,
+   "direction": [
+    -0.231,
+    -0.784,
+    -0.576
+   ],
+   "note": "the one directional light: set ClockTime and GeographicLatitude so that it shines this way; Brightness about 2, ShadowSoftness .1"
+  },
+  {
+   "name": "LampDown",
+   "type": "SpotLight",
+   "range": 22,
+   "brightness": 1.8,
+   "angle": 120,
+   "color": "#FFC98A",
+   "shadows": true,
+   "phone": false,
+   "position": [
+    0.0,
+    -10.0,
+    11.4
+   ],
+   "target": [
+    0,
+    -9.0,
+    0
+   ]
+  },
+  {
+   "name": "LampLight",
+   "type": "PointLight",
+   "range": 13,
+   "brightness": 1.22,
+   "angle": null,
+   "color": "#FFC98A",
+   "shadows": false,
+   "phone": true,
+   "position": [
+    0.0,
+    -10.0,
+    10.6
+   ],
+   "target": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "SconceLight1",
+   "type": "PointLight",
+   "range": 13,
+   "brightness": 0.85,
+   "angle": null,
+   "color": "#FFC98A",
+   "shadows": false,
+   "phone": false,
+   "position": [
+    -13.6,
+    -7.25,
+    8.7
+   ],
+   "target": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "SconceLight2",
+   "type": "PointLight",
+   "range": 13,
+   "brightness": 0.85,
+   "angle": null,
+   "color": "#FFC98A",
+   "shadows": false,
+   "phone": false,
+   "position": [
+    -13.6,
+    -18.75,
+    8.7
+   ],
+   "target": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "SconceLight3",
+   "type": "PointLight",
+   "range": 13,
+   "brightness": 0.85,
+   "angle": null,
+   "color": "#FFC98A",
+   "shadows": false,
+   "phone": true,
+   "position": [
+    -15.1,
+    3.4,
+    10.9
+   ],
+   "target": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "SconceLight5",
+   "type": "PointLight",
+   "range": 13,
+   "brightness": 0.85,
+   "angle": null,
+   "color": "#FFC98A",
+   "shadows": false,
+   "phone": false,
+   "position": [
+    15.1,
+    -1.0,
+    10.9
+   ],
+   "target": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "SconceLight6",
+   "type": "PointLight",
+   "range": 13,
+   "brightness": 0.85,
+   "angle": null,
+   "color": "#FFC98A",
+   "shadows": false,
+   "phone": false,
+   "position": [
+    9.5,
+    -20.1,
+    10.9
+   ],
+   "target": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "SconceLight7",
+   "type": "PointLight",
+   "range": 13,
+   "brightness": 0.85,
+   "angle": null,
+   "color": "#FFC98A",
+   "shadows": false,
+   "phone": false,
+   "position": [
+    -9.5,
+    -20.1,
+    10.9
+   ],
+   "target": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "NextRoomLight",
+   "type": "PointLight",
+   "range": 13,
+   "brightness": 3.71,
+   "angle": null,
+   "color": "#FFC98A",
+   "shadows": false,
+   "phone": false,
+   "position": [
+    -26,
+    -10.5,
+    9.0
+   ],
+   "target": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "PictureLight",
+   "type": "SpotLight",
+   "range": 14,
+   "brightness": 0.46,
+   "angle": 100,
+   "color": "#FFE2BA",
+   "shadows": false,
+   "phone": true,
+   "position": [
+    -9.75,
+    7.2,
+    16.1
+   ],
+   "target": [
+    -9.75,
+    12.0,
+    10.8
+   ]
+  },
+  {
+   "name": "GrazeBack",
+   "type": "SpotLight",
+   "range": 28,
+   "brightness": 0.99,
+   "angle": 100,
+   "color": "#A9CFD6",
+   "shadows": false,
+   "phone": true,
+   "position": [
+    -7.5,
+    9.4,
+    15.0
+   ],
+   "target": [
+    -10.5,
+    12.0,
+    1.0
+   ]
+  },
+  {
+   "name": "GrazeRight",
+   "type": "SpotLight",
+   "range": 24,
+   "brightness": 0.56,
+   "angle": 110,
+   "color": "#A9CFD6",
+   "shadows": false,
+   "phone": false,
+   "position": [
+    13.0,
+    9.4,
+    15.5
+   ],
+   "target": [
+    12.6,
+    12.0,
+    3.0
+   ]
+  },
+  {
+   "name": "GrazeLeft",
+   "type": "SpotLight",
+   "range": 29,
+   "brightness": 0.8,
+   "angle": 120,
+   "color": "#A9CFD6",
+   "shadows": false,
+   "phone": true,
+   "position": [
+    -14.4,
+    0,
+    15.5
+   ],
+   "target": [
+    -17.0,
+    3.0,
+    1.0
+   ]
+  },
+  {
+   "name": "GrazeEast",
+   "type": "SpotLight",
+   "range": 28,
+   "brightness": 0.71,
+   "angle": 120,
+   "color": "#A9CFD6",
+   "shadows": false,
+   "phone": false,
+   "position": [
+    14.4,
+    -6,
+    15.5
+   ],
+   "target": [
+    17.0,
+    -7.0,
+    1.0
+   ]
+  },
+  {
+   "name": "Fill",
+   "type": "SurfaceLight",
+   "range": 42,
+   "brightness": 0.2,
+   "angle": 120,
+   "color": "#8FC4E8",
+   "shadows": false,
+   "phone": true,
+   "position": [
+    13,
+    -16,
+    9
+   ],
+   "target": [
+    -3,
+    6,
+    4
+   ]
+  },
+  {
+   "name": "SmashKey",
+   "type": "SpotLight",
+   "range": 23,
+   "brightness": 10,
+   "angle": 31,
+   "color": "#FFE2BA",
+   "shadows": true,
+   "phone": true,
+   "position": [
+    3.95,
+    -3.5,
+    13.6
+   ],
+   "target": [
+    0.35,
+    4.5,
+    5.0
+   ]
+  },
+  {
+   "name": "SmashRim",
+   "type": "SpotLight",
+   "range": 18,
+   "brightness": 5.48,
+   "angle": 44,
+   "color": "#8FC4E8",
+   "shadows": false,
+   "phone": false,
+   "position": [
+    4.95,
+    9.5,
+    12.0
+   ],
+   "target": [
+    0.75,
+    4.5,
+    5.4
+   ]
+  },
+  {
+   "name": "KeyLeft",
+   "type": "SpotLight",
+   "range": 29,
+   "brightness": 2.45,
+   "angle": 78,
+   "color": "#FFC98A",
+   "shadows": true,
+   "phone": true,
+   "position": [
+    -1.55,
+    -7.43,
+    14.0
+   ],
+   "target": [
+    -11.15,
+    -0.73,
+    4.0
+   ]
+  },
+  {
+   "name": "KeyRight",
+   "type": "SpotLight",
+   "range": 29,
+   "brightness": 2.45,
+   "angle": 78,
+   "color": "#FFC98A",
+   "shadows": true,
+   "phone": true,
+   "position": [
+    1.55,
+    -7.43,
+    14.0
+   ],
+   "target": [
+    11.15,
+    -0.73,
+    4.0
+   ]
+  },
+  {
+   "name": "CuratorKey",
+   "type": "SpotLight",
+   "range": 20,
+   "brightness": 3.74,
+   "angle": 34,
+   "color": "#FFE2BA",
+   "shadows": false,
+   "phone": true,
+   "position": [
+    3.85,
+    0.1,
+    9.5
+   ],
+   "target": [
+    7.25,
+    8.6,
+    4.2
+   ]
+  },
+  {
+   "name": "CuratorRim",
+   "type": "SpotLight",
+   "range": 14,
+   "brightness": 2.54,
+   "angle": 60,
+   "color": "#8FC4E8",
+   "shadows": false,
+   "phone": false,
+   "position": [
+    9.85,
+    11.3,
+    10.5
+   ],
+   "target": [
+    7.25,
+    8.6,
+    4.2
+   ]
+  },
+  {
+   "name": "InspectorRim",
+   "type": "SpotLight",
+   "range": 17,
+   "brightness": 3.51,
+   "angle": 48,
+   "color": "#8FC4E8",
+   "shadows": false,
+   "phone": false,
+   "position": [
+    -8.83,
+    6.5,
+    9.5
+   ],
+   "target": [
+    -4.33,
+    2.0,
+    3.4
+   ]
+  },
+  {
+   "name": "InspectorFill",
+   "type": "SpotLight",
+   "range": 18,
+   "brightness": 0.8,
+   "angle": 46,
+   "color": "#E8DCCB",
+   "shadows": false,
+   "phone": false,
+   "position": [
+    -1.33,
+    -7.0,
+    3.6
+   ],
+   "target": [
+    -4.33,
+    2.0,
+    3.0
+   ]
+  },
+  {
+   "name": "StandOwlLamp",
+   "type": "SpotLight",
+   "range": 12,
+   "brightness": 3.39,
+   "angle": 80,
+   "color": "#FFC98A",
+   "shadows": false,
+   "phone": false,
+   "position": [
+    -13.31,
+    -5.02,
+    7.45
+   ],
+   "target": [
+    -13.35,
+    -4.33,
+    4.7
+   ]
+  },
+  {
+   "name": "StandKingLamp",
+   "type": "SpotLight",
+   "range": 12,
+   "brightness": 3.39,
+   "angle": 80,
+   "color": "#FFC98A",
+   "shadows": false,
+   "phone": false,
+   "position": [
+    -8.35,
+    1.5,
+    7.45
+   ],
+   "target": [
+    -8.0,
+    2.09,
+    4.7
+   ]
+  },
+  {
+   "name": "StandEggLamp",
+   "type": "SpotLight",
+   "range": 12,
+   "brightness": 3.39,
+   "angle": 80,
+   "color": "#FFC98A",
+   "shadows": false,
+   "phone": false,
+   "position": [
+    7.32,
+    2.18,
+    7.45
+   ],
+   "target": [
+    8.0,
+    2.09,
+    4.7
+   ]
+  },
+  {
+   "name": "StandVaseLamp",
+   "type": "SpotLight",
+   "range": 12,
+   "brightness": 3.39,
+   "angle": 80,
+   "color": "#FFC98A",
+   "shadows": false,
+   "phone": false,
+   "position": [
+    12.83,
+    -3.88,
+    7.45
+   ],
+   "target": [
+    13.35,
+    -4.33,
+    4.7
+   ]
+  }
+ ],
+ "sky": {
+  "faces": {
+   "Ft": "sky_Ft_color.png",
+   "Bk": "sky_Bk_color.png",
+   "Lf": "sky_Lf_color.png",
+   "Rt": "sky_Rt_color.png",
+   "Up": "sky_Up_color.png",
+   "Dn": "sky_Dn_color.png"
+  },
+  "note": "pictures seen from inside; Ft hangs behind the window (+Y here, -Z in Roblox). If Lf and Rt look changed, swap them",
+  "stars": 0,
+  "celestial_bodies": false
+ },
+ "beams": {
+  "texture": "light_beam.png",
+  "count": 13,
+  "transparency": 0.95,
+  "light_emission": 1
+ },
+ "dust": {
+  "texture": "smash_dust.png",
+  "note": "ParticleEmitter values: top of smash.py"
+ },
+ "phone": "below quality level 5 or on a touch device: switch off all lights with phone = false, shadows only for Lighting and SmashKey"
+}
