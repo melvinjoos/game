@@ -3,10 +3,19 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 local TextService = game:GetService("TextService")
+local RunService = game:GetService("RunService")
 
 local RoundRules = require(ReplicatedStorage.Shared.RoundRules)
 local Match = require(ReplicatedStorage.Shared.Match)
+local Layout = require(ReplicatedStorage.Shared.Layout)
+local Stage = require(script.Parent.Stage)
+local ChatGuard = require(script.Parent.ChatGuard)
 local allQuestions = require(ServerStorage.Questions)
+
+-- Test players exist only in Roblox Studio, never on a real server.
+local TEST = RunService:IsStudio()
+local Bots = TEST and require(script.Parent.Bots) or nil
+local BotAnswers = TEST and require(ServerStorage.BotAnswers) or nil
 
 local LOBBY_SECONDS = 10 -- so more players can join after the fourth
 local END_SECONDS = 10
@@ -20,8 +29,12 @@ local playing = {} -- [userId] = player, for the match that is going on
 local sentVersion = -1
 local lobbyStart = nil -- when the countdown ends
 local endAt = nil -- when the end screen closes
+local ready = {} -- [player] = true when the client has said that it is there
 local lastMessage = {} -- [player] = { [remote name] = time }
 local filtering = {} -- [player] = true while an answer is in the filter
+local names = {} -- [id] = name to show, for the match that is going on
+local bots = {} -- the test players of this match: { id, answer, situation, at }
+local botRound = 0 -- round for which the test players have their answers
 
 -- Remotes --------------------------------------------------------------------
 
@@ -44,28 +57,55 @@ local doneRemote = newRemote("DonePresenting")
 local revealRemote = newRemote("Reveal") -- user id
 local stopRemote = newRemote("Stop")
 local tieRemote = newRemote("PickTieItem") -- 1 to 9
-local joinRemote = newRemote("JoinLobby") -- "I am back", for a player who was away
+local joinRemote = newRemote("JoinLobby") -- "I am here": once when the client is ready, and again after being away
 
 -- Sending --------------------------------------------------------------------
 
-local function sendLobby()
-	for _, player in ipairs(waiting) do
+-- only: a list of players, or nil for everybody who waits.
+local function sendLobby(only)
+	for _, player in ipairs(only or waiting) do
 		stateRemote:FireClient(player, {
 			phase = "lobby",
 			waiting = #waiting,
 			needed = RoundRules.MIN_PLAYERS,
 			matchRunning = match ~= nil,
+			testPlayers = TEST and #waiting < Bots.PLAYERS or nil,
 			secondsLeft = lobbyStart and math.max(0, lobbyStart - os.clock()) or nil,
 		})
+	end
+end
+
+-- A mistake in the museum must not stop the match.
+local function tellStage(action, ...)
+	local ok, problem = pcall(Stage[action], ...)
+	if not ok then
+		warn("Stage." .. action .. ": " .. tostring(problem))
 	end
 end
 
 local function sendMatch()
 	if match and match.version ~= sentVersion then
 		sentVersion = match.version
+		local lastSmash = match.smashed[#match.smashed]
+		local swingLeft = Match.swingLeft(match)
+		tellStage("show", {
+			phase = match.phase,
+			players = match.players,
+			stands = match.stands,
+			guesser = match.round.guesser,
+			smashStand = lastSmash and lastSmash.stand,
+			turn = match.phase == "tie" and match.tie.tied[match.tie.turn] or nil,
+			picker = swingLeft > 0 and match.tiePicker or nil,
+			item = swingLeft > 0 and match.tiePicked or nil,
+			swingLeft = swingLeft,
+		})
 		for userId, player in pairs(playing) do
 			local view = Match.viewFor(match, userId)
 			if view then
+				for _, entry in ipairs(view.players) do
+					entry.name = names[entry.id].text
+					entry.bot = names[entry.id].bot
+				end
 				stateRemote:FireClient(player, view)
 			end
 		end
@@ -91,12 +131,22 @@ end
 local nextQuestion = Match.newQuestionPool(questions, randomTo)
 
 local function startMatch()
-	local ids = {}
-	playing = {}
+	local ids, botIds = {}, {}
+	playing, names, bots, botRound = {}, {}, {}, 0
 	while #waiting > 0 and #ids < RoundRules.MAX_PLAYERS do
 		local player = table.remove(waiting, 1)
 		table.insert(ids, player.UserId)
 		playing[player.UserId] = player
+		names[player.UserId] = { text = player.DisplayName }
+	end
+	local first = TEST and ids[1] or nil -- the owner gets the hammer in round 1
+	for _, bot in ipairs(TEST and Bots.LIST or {}) do
+		if #ids < Bots.PLAYERS then
+			table.insert(ids, bot.id)
+			table.insert(botIds, bot.id)
+			table.insert(bots, { id = bot.id })
+			names[bot.id] = { text = bot.name, bot = true }
+		end
 	end
 	lobbyStart = nil
 	endAt = nil
@@ -107,7 +157,10 @@ local function startMatch()
 		random = randomTo,
 		players = ids,
 		nextQuestion = nextQuestion,
+		standOrder = Layout.STAND_ORDER,
+		first = first,
 	})
+	tellStage("begin", playing, botIds)
 	sendMatch()
 	sendLobby()
 end
@@ -122,12 +175,13 @@ local function closeMatch()
 		end
 	end
 	match = nil
-	playing = {}
+	playing, bots = {}, {}
+	tellStage("finish")
 	sendLobby()
 end
 
 local function updateLobby()
-	if #waiting < RoundRules.MIN_PLAYERS then
+	if #waiting < (TEST and 1 or RoundRules.MIN_PLAYERS) then
 		if lobbyStart then
 			lobbyStart = nil
 			sendLobby()
@@ -140,13 +194,68 @@ local function updateLobby()
 	end
 end
 
+-- Test players --------------------------------------------------------------------
+
+-- The same functions as for the messages of a real player. A wish that is refused does nothing.
+local botActions = {
+	answer = function(id, text)
+		if Match.checkAnswer(match, id, text) then
+			Match.submitAnswer(match, id, text) -- our own text, so there is nothing to filter
+		end
+	end,
+	done = function(id)
+		Match.donePresenting(match, id)
+	end,
+	reveal = function(id, target)
+		Match.reveal(match, id, target)
+	end,
+	stop = function(id)
+		Match.stop(match, id)
+	end,
+	tie = function(id, item)
+		Match.pickTie(match, id, item)
+	end,
+}
+
+-- Every liar among them gets another made-up answer.
+local function giveBotAnswers()
+	botRound = match.roundNumber
+	local answers = { table.unpack(BotAnswers[match.question.id] or {}) }
+	for _, bot in ipairs(bots) do
+		local isLiar = Match.viewFor(match, bot.id).role == "liar"
+		bot.answer = isLiar and #answers > 0 and table.remove(answers, randomTo(#answers)) or nil
+	end
+end
+
+local function stepBots()
+	if #bots > 0 and botRound ~= match.roundNumber then
+		giveBotAnswers()
+	end
+	for _, bot in ipairs(bots) do
+		local view = Match.viewFor(match, bot.id)
+		local situation = Bots.situation(view)
+		if bot.situation ~= situation then
+			bot.situation = situation
+			bot.at = os.clock() + Bots.delay(view, randomTo)
+		elseif bot.at and os.clock() >= bot.at then
+			bot.at = nil -- one try for each situation
+			local wish = Bots.wish(view, bot.answer, randomTo)
+			if wish then
+				botActions[wish[1]](bot.id, wish[2])
+			end
+		end
+	end
+end
+
 local function update()
 	if not match then
 		updateLobby()
 		return
 	end
 	Match.step(match)
+	stepBots()
 	sendMatch()
+	tellStage("step")
 	if match.phase == "end" then
 		endAt = endAt or os.clock() + END_SECONDS
 		if os.clock() >= endAt then
@@ -164,6 +273,7 @@ local function addPlayer(player)
 end
 
 local function removePlayer(player)
+	ready[player] = nil
 	lastMessage[player] = nil
 	filtering[player] = nil
 	local index = table.find(waiting, player)
@@ -172,7 +282,9 @@ local function removePlayer(player)
 		sendLobby()
 	elseif playing[player.UserId] == player then
 		playing[player.UserId] = nil
-		if match then
+		if match and next(playing) == nil then
+			closeMatch() -- nobody is left to play for
+		elseif match then
 			Match.leave(match, player.UserId)
 			sendMatch()
 		end
@@ -199,12 +311,37 @@ local function mayAct(player)
 	return match ~= nil and playing[player.UserId] == player
 end
 
+-- True when nobody else can ever see a text: Studio with one player, or Studio's own local test
+-- server (its players have ids below 0).
+local function isPrivateTest()
+	if not TEST then
+		return false
+	end
+	local list = Players:GetPlayers()
+	for _, player in ipairs(list) do
+		if player.UserId >= 0 and #list > 1 then
+			return false
+		end
+	end
+	return true
+end
+
+local warnedAboutFilter = false
+
 -- Returns text that is safe to show, or nil.
 local function filterText(player, text)
 	local ok, result = pcall(function()
 		local filtered = TextService:FilterStringAsync(text, player.UserId, Enum.TextFilterContext.PublicChat)
 		return filtered:GetNonChatStringForBroadcastAsync()
 	end)
+	if not ok and isPrivateTest() then
+		-- The filter can fail in a place that was never published. Without this nobody could answer there.
+		if not warnedAboutFilter then
+			warnedAboutFilter = true
+			warn("The text filter does not work in this Studio test, so answers are not filtered here. A real server never does this.")
+		end
+		return Match.cleanText(text)
+	end
 	return ok and Match.cleanText(result) or nil -- nil too when it is only ####
 end
 
@@ -270,13 +407,32 @@ tieRemote.OnServerEvent:Connect(function(player, item)
 end)
 
 joinRemote.OnServerEvent:Connect(function(player)
-	if player.Parent == Players and not tooFast(player, "join", MESSAGE_GAP) then
+	if player.Parent ~= Players or tooFast(player, "join", MESSAGE_GAP) then
+		return
+	end
+	local isFirst = not ready[player]
+	ready[player] = true
+	if not table.find(waiting, player) then
 		addPlayer(player)
+	elseif isFirst then
+		-- The first message waited while the game loaded, so its seconds are old.
+		if TEST and lobbyStart then
+			lobbyStart = os.clock() + LOBBY_SECONDS -- loading takes no time away from "How to play"
+			sendLobby()
+		else
+			sendLobby({ player })
+		end
 	end
 end)
 
 -- Start ------------------------------------------------------------------------
 
+local CLOSED_CHAT = { question = true, think = true, present = true, reveal = true }
+
+ChatGuard.start(function(userId)
+	return match ~= nil and CLOSED_CHAT[match.phase] == true and playing[userId] ~= nil
+end)
+tellStage("start")
 folder.Parent = ReplicatedStorage
 Players.PlayerRemoving:Connect(removePlayer)
 Players.PlayerAdded:Connect(addPlayer)

@@ -2,9 +2,19 @@
   <Item class="Lighting" referent="0">
     <Properties>
       <string name="Name">Lighting</string>
-      <float name="Brightness">2</float>
-      <float name="ClockTime">14</float>
+      <Color3 name="Ambient">
+        <R>0.2</R>
+        <G>0.25</G>
+        <B>0.33</B>
+      </Color3>
+      <float name="Brightness">1.5</float>
+      <float name="ClockTime">0</float>
       <bool name="GlobalShadows">true</bool>
+      <Color3 name="OutdoorAmbient">
+        <R>0.16</R>
+        <G>0.22</G>
+        <B>0.32</B>
+      </Color3>
     </Properties>
   </Item>
   <Item class="ReplicatedStorage" referent="1">
@@ -16,6 +26,110 @@
         <string name="Name">Shared</string>
       </Properties>
       <Item class="ModuleScript" referent="3">
+        <Properties>
+          <string name="Name">Layout</string>
+          <string name="Source"><![CDATA[-- Where everything stands. Places are { x, z } in studs; the floor is at y = 0.
+local Layout = {}
+
+Layout.INSPECTOR = { 0, 10 } -- start of the inspector, middle of the round inlay
+Layout.SIDE = { -6, 14 } -- for a player without a stand during the tie-break
+Layout.TIE_PLAYER = { 5.5, 2.5 } -- whose turn it is in the tie-break
+Layout.TIE_CENTRE = { 0, 1 }
+Layout.STAND_TOP = 3 -- height of the top of a stand
+Layout.STAND_ORDER = { 3, 2, 4, 1, 5, 6, 7, 8, 9 } -- 3 tellers use stands 3, 2 and 4
+Layout.TREASURES = { "Treasure_Ram", "Treasure_King", "Treasure_RingVase", "Treasure_Egg", "Treasure_StagVase" }
+
+local RADIUS, STEP = 14.5, 33.5
+
+local function onArc(degrees)
+	local angle = math.rad(degrees)
+	return { RADIUS * math.sin(angle), 10 - RADIUS * math.cos(angle) }
+end
+
+local stands, seats = {}, {}
+for number = 1, 5 do
+	stands[number] = onArc((number - 3) * STEP)
+	seats[number] = onArc((number - 2.5) * STEP)
+end
+stands[6], seats[6] = { 14.3, 12.6 }, { 13, 16.4 }
+stands[7], seats[7] = { 8, 19.5 }, { 4.2, 19.5 }
+stands[8], seats[8] = { 0, 19.5 }, { -3.8, 19.5 }
+stands[9], seats[9] = { -8, 19.5 }, { -11.8, 19.5 }
+
+local function towards(from, to)
+	local x, z = to[1] - from[1], to[2] - from[2]
+	local length = math.sqrt(x * x + z * z)
+	return x / length, z / length, length
+end
+
+function Layout.stand(number)
+	return stands[number]
+end
+
+-- Free place of 4 x 4 studs beside the stand, for its player.
+function Layout.seat(number)
+	return seats[number]
+end
+
+-- Where the inspector stands to smash this treasure.
+function Layout.smashSpot(number)
+	local stand = stands[number]
+	local x, z = towards(Layout.INSPECTOR, stand)
+	return { stand[1] - x * 4, stand[2] - z * 4 }
+end
+
+function Layout.treasure(number)
+	return Layout.TREASURES[(number - 1) % #Layout.TREASURES + 1]
+end
+
+-- Tie-break item 1 to 9: three rows of steps, item 1 is left at the back. Returns x, y (its foot), z.
+function Layout.tieItem(item)
+	local row, column = math.floor((item - 1) / 3), (item - 1) % 3
+	return (column - 1) * 3, 5 - row * 2, -0.5 + row * 1.5
+end
+
+-- Where a player stands to smash a vase of the tie-break, for the top, middle and bottom row.
+-- Never between the camera and the vase.
+local BESIDE_SHELF = { { 5.9, 2.8 }, { 5.9, 3.85 }, { 5.9, 5.35 } } -- for the left and right column
+local BEFORE_SHELF = { { 1.6, 4.1 }, { 2.4, 4.26 }, { 2.4, 5.76 } } -- for the middle column
+
+function Layout.tieSpot(item)
+	local row, column = math.floor((item - 1) / 3) + 1, (item - 1) % 3
+	local spot = (column == 1 and BEFORE_SHELF or BESIDE_SHELF)[row]
+	return { column == 0 and -spot[1] or spot[1], spot[2] }
+end
+
+-- Camera shots. Each returns { x, y, z } of the camera and { x, y, z } to look at. Field of view: SHOT_FOV.
+Layout.SHOT_FOV = { overview = 78, stand = 70, smash = 70, tie = 70 }
+
+function Layout.overviewShot()
+	return { 0, 9, 20.5 }, { 0, 3, -2 }
+end
+
+function Layout.standShot(number)
+	local stand, seat = stands[number], seats[number]
+	local middle = { (stand[1] + seat[1]) / 2, (stand[2] + seat[2]) / 2 }
+	local x, z, length = towards(Layout.INSPECTOR, middle)
+	local back = math.min(9, length - 3) -- stays in front of the inspector
+	return { middle[1] - x * back, 6.5, middle[2] - z * back }, { middle[1], 4.2, middle[2] }
+end
+
+function Layout.smashShot(number)
+	local stand = stands[number]
+	local x, z = towards(Layout.INSPECTOR, stand)
+	local sideX, sideZ = towards(stand, seats[number])
+	return { stand[1] - x * 8 - sideX * 6, 7, stand[2] - z * 8 - sideZ * 6 }, { stand[1], 4.5, stand[2] }
+end
+
+function Layout.tieShot()
+	return { 0, 6.5, 12 }, { 0, 3, 1 }
+end
+
+return Layout
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="4">
         <Properties>
           <string name="Name">Match</string>
           <string name="Source"><![CDATA[-- One whole match as a state machine. No Roblox calls, so it can be tested on a PC.
@@ -30,12 +144,17 @@ Match.SECONDS = {
 	present = 15, -- for each teller
 	silent = 3, -- instead of present, for a teller without an answer
 	reveal = 30, -- for each choice of the guesser
-	score = 8,
+	score = 10, -- the last swing of the hammer takes 2.5 of them
 	tie = 12, -- for each pick
 }
 -- Extra time for answers that were sent on time but are still in the text filter.
 -- Players see 0 seconds left during it.
 Match.GRACE_SECONDS = 2
+-- New answers are still taken in the first part of it, so typing can go on until 0.
+Match.LATE_SECONDS = 1
+-- One blow of the hammer on the screens. No other smash, stop or pick in that time,
+-- or the devices of the others would run behind.
+Match.SWING_SECONDS = 2.5
 Match.MAX_ANSWER_LENGTH = 80
 Match.MISSED_LIMIT = 2 -- turns missed in a row before a player counts as away
 
@@ -207,6 +326,13 @@ function Match.newQuestionPool(questions, random)
 	end
 end
 
+-- The same form for every story: a capital at the start, and no full stop, comma or ! at the end.
+-- The real answer is filled in tidily and most made-up ones are typed in a hurry: that would show.
+local function sameForm(text)
+	text = string.gsub(text, "[%.,!%s]+$", "")
+	return (string.gsub(text, "^%l", string.upper))
+end
+
 -- Phases -------------------------------------------------------------------
 
 local function enter(match, phase, seconds)
@@ -240,6 +366,11 @@ local function startRound(match)
 	match.presenter = nil
 	match.roundPoints = nil
 	match.ending = nil
+	match.smashed = {} -- oldest first
+	match.stands = {} -- stays the same in this round, also when somebody leaves
+	for index, id in ipairs(match.round.tellers) do
+		match.stands[id] = match.standOrder and match.standOrder[index] or index
+	end
 	enter(match, "question")
 end
 
@@ -311,8 +442,21 @@ local function cancelRound(match, ending)
 	enter(match, "score")
 end
 
+local function startSwing(match)
+	match.swingUntil = match.clock() + Match.SWING_SECONDS
+end
+
+-- Seconds until the hammer is down again, 0 when nobody swings it.
+function Match.swingLeft(match)
+	return math.max(0, match.swingUntil - match.clock())
+end
+
 local function pickTieItem(match, by, item)
 	local result, reason = match.rules.revealTie(match.tie, by, item)
+	if result then
+		match.tiePicker, match.tiePicked = by, item
+		startSwing(match)
+	end
 	if result == "win" then
 		finish(match, { by }, "finished")
 	elseif result then
@@ -359,7 +503,8 @@ local onTimeUp = {
 -- Public ---------------------------------------------------------------------
 
 -- options: rules, clock() in seconds, random(n) from 1 to n, players (ids),
--- nextQuestion() from Match.newQuestionPool
+-- nextQuestion() from Match.newQuestionPool, standOrder (which stands to use first; default 1, 2, 3...),
+-- first (only for the test in Studio: this player guesses first)
 function Match.new(options)
 	local turns = options.rules.turnsPerPlayer(#options.players)
 	local match = {
@@ -368,17 +513,25 @@ function Match.new(options)
 		random = options.random,
 		players = shuffled(options.players, options.random),
 		nextQuestion = options.nextQuestion,
+		standOrder = options.standOrder,
 		roundNumber = 0,
 		totals = {},
 		queue = {}, -- who guesses in the next rounds
 		missed = {}, -- [id] = turns missed in a row
+		swingUntil = -math.huge, -- see Match.swingLeft
+		tiePicker = nil, -- who picked last in the tie-break
+		tiePicked = nil, -- and which item
 		version = 0, -- goes up with each change, so the server knows when to send
 	}
 	for _, id in ipairs(match.players) do
 		match.totals[id] = 0
 	end
+	local order = { table.unpack(match.players) }
+	if options.first and removeFrom(order, options.first) then
+		table.insert(order, 1, options.first)
+	end
 	for _ = 1, turns do
-		for _, id in ipairs(match.players) do
+		for _, id in ipairs(order) do
 			table.insert(match.queue, id)
 		end
 	end
@@ -422,12 +575,12 @@ local function checkText(match, by, text)
 end
 
 -- First step, with the text as it was typed. Returns true, or nil and a reason.
--- No grace time here: that is only for the filter.
+-- The rest of the grace time is only for the filter.
 function Match.checkAnswer(match, by, text)
 	local ok, reason = checkTurn(match, by)
 	if not ok then
 		return nil, reason
-	elseif match.clock() >= match.deadline - Match.GRACE_SECONDS then
+	elseif match.clock() >= match.deadline - Match.GRACE_SECONDS + Match.LATE_SECONDS then
 		return nil, "not now"
 	end
 	didSomething(match, by) -- a refused text is a try too
@@ -442,7 +595,7 @@ function Match.submitAnswer(match, by, text)
 	elseif not checkText(match, by, text) then
 		return nil, "type again" -- the filter took out too much
 	end
-	match.answers[by] = Match.cleanText(text)
+	match.answers[by] = sameForm(Match.cleanText(text))
 	match.version = match.version + 1
 	startPresentingWhenAllAnswered(match)
 	return true
@@ -467,12 +620,18 @@ end
 
 function Match.reveal(match, by, target)
 	Match.step(match)
-	if match.phase ~= "reveal" then
+	if match.phase ~= "reveal" or Match.swingLeft(match) > 0 then
 		return nil, "not now"
 	end
 	local result, reason = match.rules.reveal(match.round, by, target)
 	if result then
 		didSomething(match, by)
+		startSwing(match)
+		table.insert(match.smashed, {
+			id = target,
+			stand = match.stands[target],
+			result = result == "fake" and "fake" or "real",
+		})
 	end
 	if result == "fake" then
 		enter(match, "reveal")
@@ -484,7 +643,7 @@ end
 
 function Match.stop(match, by)
 	Match.step(match)
-	if match.phase ~= "reveal" then
+	if match.phase ~= "reveal" or Match.swingLeft(match) > 0 then
 		return nil, "not now"
 	end
 	local result, reason = match.rules.stop(match.round, by)
@@ -497,7 +656,7 @@ end
 
 function Match.pickTie(match, by, item)
 	Match.step(match)
-	if match.phase ~= "tie" then
+	if match.phase ~= "tie" or Match.swingLeft(match) > 0 then
 		return nil, "not now"
 	end
 	local result, reason = pickTieItem(match, by, item)
@@ -566,6 +725,22 @@ function Match.leave(match, id)
 	return true
 end
 
+-- The items of the tie-break. The real one is only told when a player found it.
+local function tieView(match, withTurn)
+	local tie = match.tie
+	local view = { tied = {}, items = {} }
+	if withTurn then
+		view.turn = tie.tied[tie.turn]
+	end
+	for index, id in ipairs(tie.tied) do
+		view.tied[index] = id
+	end
+	for item = 1, match.rules.TIE_ITEMS do
+		view.items[item] = not tie.revealed[item] and "hidden" or item == tie.real and "real" or "fake"
+	end
+	return view
+end
+
 -- Everything one player may know, as a fresh table. Lists only, no tables with
 -- ids as keys, because remotes break those.
 function Match.viewFor(match, viewer)
@@ -585,10 +760,16 @@ function Match.viewFor(match, viewer)
 		view.secondsLeft = math.max(0, left)
 	end
 
+	local ready = match.answers[viewer] and 1 or 0
 	for _, id in ipairs(match.players) do
-		local entry = { id = id, total = match.totals[id] }
+		local entry = { id = id, total = match.totals[id], stand = match.stands[id] }
 		if inRound then
-			entry.answered = match.answers[id] ~= nil
+			if phase ~= "think" or id == viewer then
+				-- Who is ready first is a hint: the truth teller has nothing to invent.
+				entry.answered = match.answers[id] ~= nil
+			elseif match.answers[id] then
+				ready = ready + 1
+			end
 			-- presented without an answer: that player typed nothing, liar or not
 			entry.presented = match.presented[id] == true
 			if id == viewer or entry.presented then
@@ -606,24 +787,24 @@ function Match.viewFor(match, viewer)
 
 	if inRound then
 		view.roundsLeft = #match.queue
+		view.ready = phase == "think" and ready or nil -- how many have answered, without names
 		view.guesser = round.guesser
 		view.presenter = match.presenter
 		view.question = match.question.question
 		view.role = viewer == round.guesser and "guesser" or viewer == round.real and "truth" or "liar"
 		view.ending = match.ending
+		view.smashed = {}
+		for index, smash in ipairs(match.smashed) do
+			view.smashed[index] = { id = smash.id, stand = smash.stand, result = smash.result }
+		end
 		if roundOver or (phase ~= "question" and viewer ~= round.guesser) then
 			view.realAnswer = match.question.answer
 		end
 	elseif phase == "tie" then
-		view.tie = { turn = match.tie.tied[match.tie.turn], tied = {}, items = {} }
-		for index, id in ipairs(match.tie.tied) do
-			view.tie.tied[index] = id
-		end
-		for item = 1, match.rules.TIE_ITEMS do
-			view.tie.items[item] = match.tie.revealed[item] and "fake" or "hidden"
-		end
+		view.tie = tieView(match, true)
 	else
 		view.endReason = match.endReason
+		view.tie = match.tie and tieView(match, false) or nil
 		view.winners = {}
 		for index, id in ipairs(match.winners) do
 			view.winners[index] = id
@@ -636,7 +817,7 @@ return Match
 ]]></string>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="4">
+      <Item class="ModuleScript" referent="5">
         <Properties>
           <string name="Name">RoundRules</string>
           <string name="Source"><![CDATA[-- The rules of one match. No Roblox calls here, so it can be tested on a PC.
@@ -776,15 +957,161 @@ return RoundRules
       </Item>
     </Item>
   </Item>
-  <Item class="ServerScriptService" referent="5">
+  <Item class="ServerScriptService" referent="6">
     <Properties>
       <string name="Name">ServerScriptService</string>
     </Properties>
-    <Item class="Folder" referent="6">
+    <Item class="Folder" referent="7">
       <Properties>
         <string name="Name">Server</string>
       </Properties>
-      <Item class="Script" referent="7">
+      <Item class="ModuleScript" referent="8">
+        <Properties>
+          <string name="Name">Bots</string>
+          <string name="Source"><![CDATA[-- What a test player wants to do. No Roblox calls, so it can be tested on a PC.
+-- No cheating: this file only gets the view of that one player (Match.viewFor), a random
+-- function and one made-up answer. The server does the wish through the same checks as for a real player.
+local Bots = {}
+
+Bots.PLAYERS = 6 -- a match in Studio is filled up to this number
+-- Ids that no real player can have: real ids are above 0, Studio's local test server uses -1, -2 and so on.
+Bots.LIST = {
+	{ id = -1000001, name = "Test Ada" },
+	{ id = -1000002, name = "Test Ben" },
+	{ id = -1000003, name = "Test Cleo" },
+	{ id = -1000004, name = "Test Dan" },
+	{ id = -1000005, name = "Test Eva" },
+}
+
+-- Seconds { least, most } before a test player acts. The same for the truth teller and the liars.
+local DELAY = {
+	think = { 3, 9 },
+	present = { 4, 5 },
+	reveal = { 6, 8 }, -- the swing of the last smash is over by then
+	tie = { 4, 5 },
+}
+
+local function hiddenItems(view)
+	local hidden = {}
+	for item, state in ipairs(view.tie.items) do
+		if state == "hidden" then
+			table.insert(hidden, item)
+		end
+	end
+	return hidden
+end
+
+-- Changes each time there is something new to do. One delay is drawn for each situation.
+function Bots.situation(view)
+	local tie = view.tie
+	return table.concat({
+		view.phase,
+		view.round,
+		view.presenter or 0,
+		view.smashed and #view.smashed or 0,
+		tie and tie.turn or 0,
+		tie and #hiddenItems(view) or 0,
+	}, " ")
+end
+
+function Bots.delay(view, random)
+	local range = DELAY[view.phase]
+	if not range then
+		return 0
+	end
+	return range[1] + (range[2] - range[1]) * (random(101) - 1) / 100
+end
+
+local wishes = {}
+
+function wishes.think(view, fakeAnswer)
+	if view.role == "guesser" then
+		return nil
+	end
+	for _, player in ipairs(view.players) do
+		if player.id == view.you and player.answered then
+			return nil
+		end
+	end
+	local text = fakeAnswer
+	if view.role == "truth" then
+		text = view.realAnswer
+	end
+	return text and { "answer", text } or nil
+end
+
+function wishes.present(view)
+	return view.presenter == view.you and { "done" } or nil
+end
+
+function wishes.reveal(view, _, random)
+	if view.role ~= "guesser" then
+		return nil
+	elseif #view.smashed >= 2 and random(3) == 1 then
+		return { "stop" }
+	end
+	local open = {}
+	for _, player in ipairs(view.players) do
+		if player.id ~= view.guesser and not player.revealed then
+			table.insert(open, player.id)
+		end
+	end
+	return #open > 0 and { "reveal", open[random(#open)] } or { "stop" }
+end
+
+function wishes.tie(view, _, random)
+	if view.tie.turn ~= view.you then
+		return nil
+	end
+	local hidden = hiddenItems(view)
+	return { "tie", hidden[random(#hidden)] }
+end
+
+-- Returns nil or { action, value }. random(n) gives a whole number from 1 to n.
+function Bots.wish(view, fakeAnswer, random)
+	local wish = wishes[view.phase]
+	return wish and wish(view, fakeAnswer, random)
+end
+
+return Bots
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="9">
+        <Properties>
+          <string name="Name">ChatGuard</string>
+          <string name="Source"><![CDATA[-- A teller knows the answer. So nobody in a running round may send or get ordinary chat.
+local TextChatService = game:GetService("TextChatService")
+
+local ChatGuard = {}
+
+-- isInRound(userId) must answer at once, without waiting.
+function ChatGuard.start(isInRound)
+	local function mayDeliver(message, receiver)
+		local sender = message.TextSource
+		if not sender then
+			return true -- a system message
+		end
+		return not isInRound(sender.UserId) and not (receiver and isInRound(receiver.UserId))
+	end
+
+	local function guard(object)
+		if object:IsA("TextChannel") then
+			object.ShouldDeliverCallback = mayDeliver
+		end
+	end
+
+	TextChatService.DescendantAdded:Connect(guard)
+	for _, object in ipairs(TextChatService:GetDescendants()) do
+		guard(object)
+	end
+end
+
+return ChatGuard
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="Script" referent="10">
         <Properties>
           <string name="Name">MatchServer</string>
           <token name="RunContext">0</token>
@@ -793,10 +1120,19 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 local TextService = game:GetService("TextService")
+local RunService = game:GetService("RunService")
 
 local RoundRules = require(ReplicatedStorage.Shared.RoundRules)
 local Match = require(ReplicatedStorage.Shared.Match)
+local Layout = require(ReplicatedStorage.Shared.Layout)
+local Stage = require(script.Parent.Stage)
+local ChatGuard = require(script.Parent.ChatGuard)
 local allQuestions = require(ServerStorage.Questions)
+
+-- Test players exist only in Roblox Studio, never on a real server.
+local TEST = RunService:IsStudio()
+local Bots = TEST and require(script.Parent.Bots) or nil
+local BotAnswers = TEST and require(ServerStorage.BotAnswers) or nil
 
 local LOBBY_SECONDS = 10 -- so more players can join after the fourth
 local END_SECONDS = 10
@@ -810,8 +1146,12 @@ local playing = {} -- [userId] = player, for the match that is going on
 local sentVersion = -1
 local lobbyStart = nil -- when the countdown ends
 local endAt = nil -- when the end screen closes
+local ready = {} -- [player] = true when the client has said that it is there
 local lastMessage = {} -- [player] = { [remote name] = time }
 local filtering = {} -- [player] = true while an answer is in the filter
+local names = {} -- [id] = name to show, for the match that is going on
+local bots = {} -- the test players of this match: { id, answer, situation, at }
+local botRound = 0 -- round for which the test players have their answers
 
 -- Remotes --------------------------------------------------------------------
 
@@ -834,28 +1174,55 @@ local doneRemote = newRemote("DonePresenting")
 local revealRemote = newRemote("Reveal") -- user id
 local stopRemote = newRemote("Stop")
 local tieRemote = newRemote("PickTieItem") -- 1 to 9
-local joinRemote = newRemote("JoinLobby") -- "I am back", for a player who was away
+local joinRemote = newRemote("JoinLobby") -- "I am here": once when the client is ready, and again after being away
 
 -- Sending --------------------------------------------------------------------
 
-local function sendLobby()
-	for _, player in ipairs(waiting) do
+-- only: a list of players, or nil for everybody who waits.
+local function sendLobby(only)
+	for _, player in ipairs(only or waiting) do
 		stateRemote:FireClient(player, {
 			phase = "lobby",
 			waiting = #waiting,
 			needed = RoundRules.MIN_PLAYERS,
 			matchRunning = match ~= nil,
+			testPlayers = TEST and #waiting < Bots.PLAYERS or nil,
 			secondsLeft = lobbyStart and math.max(0, lobbyStart - os.clock()) or nil,
 		})
+	end
+end
+
+-- A mistake in the museum must not stop the match.
+local function tellStage(action, ...)
+	local ok, problem = pcall(Stage[action], ...)
+	if not ok then
+		warn("Stage." .. action .. ": " .. tostring(problem))
 	end
 end
 
 local function sendMatch()
 	if match and match.version ~= sentVersion then
 		sentVersion = match.version
+		local lastSmash = match.smashed[#match.smashed]
+		local swingLeft = Match.swingLeft(match)
+		tellStage("show", {
+			phase = match.phase,
+			players = match.players,
+			stands = match.stands,
+			guesser = match.round.guesser,
+			smashStand = lastSmash and lastSmash.stand,
+			turn = match.phase == "tie" and match.tie.tied[match.tie.turn] or nil,
+			picker = swingLeft > 0 and match.tiePicker or nil,
+			item = swingLeft > 0 and match.tiePicked or nil,
+			swingLeft = swingLeft,
+		})
 		for userId, player in pairs(playing) do
 			local view = Match.viewFor(match, userId)
 			if view then
+				for _, entry in ipairs(view.players) do
+					entry.name = names[entry.id].text
+					entry.bot = names[entry.id].bot
+				end
 				stateRemote:FireClient(player, view)
 			end
 		end
@@ -881,12 +1248,22 @@ end
 local nextQuestion = Match.newQuestionPool(questions, randomTo)
 
 local function startMatch()
-	local ids = {}
-	playing = {}
+	local ids, botIds = {}, {}
+	playing, names, bots, botRound = {}, {}, {}, 0
 	while #waiting > 0 and #ids < RoundRules.MAX_PLAYERS do
 		local player = table.remove(waiting, 1)
 		table.insert(ids, player.UserId)
 		playing[player.UserId] = player
+		names[player.UserId] = { text = player.DisplayName }
+	end
+	local first = TEST and ids[1] or nil -- the owner gets the hammer in round 1
+	for _, bot in ipairs(TEST and Bots.LIST or {}) do
+		if #ids < Bots.PLAYERS then
+			table.insert(ids, bot.id)
+			table.insert(botIds, bot.id)
+			table.insert(bots, { id = bot.id })
+			names[bot.id] = { text = bot.name, bot = true }
+		end
 	end
 	lobbyStart = nil
 	endAt = nil
@@ -897,7 +1274,10 @@ local function startMatch()
 		random = randomTo,
 		players = ids,
 		nextQuestion = nextQuestion,
+		standOrder = Layout.STAND_ORDER,
+		first = first,
 	})
+	tellStage("begin", playing, botIds)
 	sendMatch()
 	sendLobby()
 end
@@ -912,12 +1292,13 @@ local function closeMatch()
 		end
 	end
 	match = nil
-	playing = {}
+	playing, bots = {}, {}
+	tellStage("finish")
 	sendLobby()
 end
 
 local function updateLobby()
-	if #waiting < RoundRules.MIN_PLAYERS then
+	if #waiting < (TEST and 1 or RoundRules.MIN_PLAYERS) then
 		if lobbyStart then
 			lobbyStart = nil
 			sendLobby()
@@ -930,13 +1311,68 @@ local function updateLobby()
 	end
 end
 
+-- Test players --------------------------------------------------------------------
+
+-- The same functions as for the messages of a real player. A wish that is refused does nothing.
+local botActions = {
+	answer = function(id, text)
+		if Match.checkAnswer(match, id, text) then
+			Match.submitAnswer(match, id, text) -- our own text, so there is nothing to filter
+		end
+	end,
+	done = function(id)
+		Match.donePresenting(match, id)
+	end,
+	reveal = function(id, target)
+		Match.reveal(match, id, target)
+	end,
+	stop = function(id)
+		Match.stop(match, id)
+	end,
+	tie = function(id, item)
+		Match.pickTie(match, id, item)
+	end,
+}
+
+-- Every liar among them gets another made-up answer.
+local function giveBotAnswers()
+	botRound = match.roundNumber
+	local answers = { table.unpack(BotAnswers[match.question.id] or {}) }
+	for _, bot in ipairs(bots) do
+		local isLiar = Match.viewFor(match, bot.id).role == "liar"
+		bot.answer = isLiar and #answers > 0 and table.remove(answers, randomTo(#answers)) or nil
+	end
+end
+
+local function stepBots()
+	if #bots > 0 and botRound ~= match.roundNumber then
+		giveBotAnswers()
+	end
+	for _, bot in ipairs(bots) do
+		local view = Match.viewFor(match, bot.id)
+		local situation = Bots.situation(view)
+		if bot.situation ~= situation then
+			bot.situation = situation
+			bot.at = os.clock() + Bots.delay(view, randomTo)
+		elseif bot.at and os.clock() >= bot.at then
+			bot.at = nil -- one try for each situation
+			local wish = Bots.wish(view, bot.answer, randomTo)
+			if wish then
+				botActions[wish[1]](bot.id, wish[2])
+			end
+		end
+	end
+end
+
 local function update()
 	if not match then
 		updateLobby()
 		return
 	end
 	Match.step(match)
+	stepBots()
 	sendMatch()
+	tellStage("step")
 	if match.phase == "end" then
 		endAt = endAt or os.clock() + END_SECONDS
 		if os.clock() >= endAt then
@@ -954,6 +1390,7 @@ local function addPlayer(player)
 end
 
 local function removePlayer(player)
+	ready[player] = nil
 	lastMessage[player] = nil
 	filtering[player] = nil
 	local index = table.find(waiting, player)
@@ -962,7 +1399,9 @@ local function removePlayer(player)
 		sendLobby()
 	elseif playing[player.UserId] == player then
 		playing[player.UserId] = nil
-		if match then
+		if match and next(playing) == nil then
+			closeMatch() -- nobody is left to play for
+		elseif match then
 			Match.leave(match, player.UserId)
 			sendMatch()
 		end
@@ -989,12 +1428,37 @@ local function mayAct(player)
 	return match ~= nil and playing[player.UserId] == player
 end
 
+-- True when nobody else can ever see a text: Studio with one player, or Studio's own local test
+-- server (its players have ids below 0).
+local function isPrivateTest()
+	if not TEST then
+		return false
+	end
+	local list = Players:GetPlayers()
+	for _, player in ipairs(list) do
+		if player.UserId >= 0 and #list > 1 then
+			return false
+		end
+	end
+	return true
+end
+
+local warnedAboutFilter = false
+
 -- Returns text that is safe to show, or nil.
 local function filterText(player, text)
 	local ok, result = pcall(function()
 		local filtered = TextService:FilterStringAsync(text, player.UserId, Enum.TextFilterContext.PublicChat)
 		return filtered:GetNonChatStringForBroadcastAsync()
 	end)
+	if not ok and isPrivateTest() then
+		-- The filter can fail in a place that was never published. Without this nobody could answer there.
+		if not warnedAboutFilter then
+			warnedAboutFilter = true
+			warn("The text filter does not work in this Studio test, so answers are not filtered here. A real server never does this.")
+		end
+		return Match.cleanText(text)
+	end
 	return ok and Match.cleanText(result) or nil -- nil too when it is only ####
 end
 
@@ -1060,13 +1524,32 @@ tieRemote.OnServerEvent:Connect(function(player, item)
 end)
 
 joinRemote.OnServerEvent:Connect(function(player)
-	if player.Parent == Players and not tooFast(player, "join", MESSAGE_GAP) then
+	if player.Parent ~= Players or tooFast(player, "join", MESSAGE_GAP) then
+		return
+	end
+	local isFirst = not ready[player]
+	ready[player] = true
+	if not table.find(waiting, player) then
 		addPlayer(player)
+	elseif isFirst then
+		-- The first message waited while the game loaded, so its seconds are old.
+		if TEST and lobbyStart then
+			lobbyStart = os.clock() + LOBBY_SECONDS -- loading takes no time away from "How to play"
+			sendLobby()
+		else
+			sendLobby({ player })
+		end
 	end
 end)
 
 -- Start ------------------------------------------------------------------------
 
+local CLOSED_CHAT = { question = true, think = true, present = true, reveal = true }
+
+ChatGuard.start(function(userId)
+	return match ~= nil and CLOSED_CHAT[match.phase] == true and playing[userId] ~= nil
+end)
+tellStage("start")
 folder.Parent = ReplicatedStorage
 Players.PlayerRemoving:Connect(removePlayer)
 Players.PlayerAdded:Connect(addPlayer)
@@ -1081,13 +1564,855 @@ end
 ]]></string>
         </Properties>
       </Item>
+      <Item class="ModuleScript" referent="11">
+        <Properties>
+          <string name="Name">ServerStandIns</string>
+          <string name="Source"><![CDATA[-- Simple shapes that stand in for the final art. One function for each thing, so the art can
+-- replace them one by one. Each returns an Instance that is not parented yet.
+-- Colours, sizes and places follow STYLE.md. Nothing here may hint at who is real.
+local StandIns = {}
+
+local rgb, vector, at, turn = Color3.fromRGB, Vector3.new, CFrame.new, CFrame.Angles
+local RIGHT_ANGLE = math.pi / 2
+
+local MARBLE_DARK, MARBLE_PALE = rgb(34, 52, 58), rgb(205, 196, 174)
+local STONE = { rgb(92, 101, 107), rgb(84, 93, 100), rgb(99, 107, 111) }
+local PLASTER, CEILING, PETROL = rgb(27, 72, 90), rgb(16, 40, 52), rgb(20, 82, 88)
+local WALNUT, WALNUT_DARK = rgb(92, 52, 32), rgb(58, 32, 22)
+local GOLD, BRONZE, IRON, STEEL = rgb(212, 160, 62), rgb(122, 82, 46), rgb(44, 48, 54), rgb(150, 160, 168)
+local GLOW, LAMP_LIGHT, KEY_LIGHT = rgb(255, 214, 158), rgb(255, 201, 138), rgb(255, 226, 186)
+local MOON, CRATER, NIGHT = rgb(206, 217, 226), rgb(168, 183, 197), rgb(10, 18, 34)
+
+local Material = Enum.Material
+
+local function part(parent, name, size, place, color, material)
+	local new = Instance.new("Part")
+	new.Name = name
+	new.Size = size
+	new.CFrame = place
+	new.Color = color
+	new.Material = material
+	new.Anchored = true
+	new.CanTouch = false
+	new.TopSurface = Enum.SurfaceType.Smooth
+	new.BottomSurface = Enum.SurfaceType.Smooth
+	new.Parent = parent
+	return new
+end
+
+local function cylinder(parent, name, height, width, place, color, material)
+	local new = part(parent, name, vector(height, width, width), place * turn(0, 0, RIGHT_ANGLE), color, material)
+	new.Shape = Enum.PartType.Cylinder
+	return new
+end
+
+local function ball(parent, name, width, place, color, material)
+	local new = part(parent, name, vector(width, width, width), place, color, material)
+	new.Shape = Enum.PartType.Ball
+	return new
+end
+
+local function weld(from, to)
+	local new = Instance.new("Weld")
+	new.Part0, new.Part1 = from, to
+	new.C0 = from.CFrame:ToObjectSpace(to.CFrame)
+	new.Parent = to
+end
+
+local function light(parent, class, color, brightness, range, angle)
+	local new = Instance.new(class)
+	new.Name = "Light"
+	new.Color = color
+	new.Brightness = brightness
+	new.Range = range
+	new.Shadows = false
+	if angle then
+		new.Angle = angle
+		new.Face = Enum.NormalId.Front
+	end
+	new.Parent = parent
+	return new
+end
+
+-- Hall -------------------------------------------------------------------------
+-- Inside: x -17 to 17, z -12 (back) to 22, ceiling at 18. Same places as the final hall.
+
+local STONE_TOP, CEILING_AT, WALL = 8, 18, 1.5
+local WINDOW = { left = 3.5, right = 11.5, bottom = 3.5, top = 15 }
+local DOOR = { from = 8, to = 18, top = 12 }
+
+-- Walls as a frame: x along the wall, y up, -z into the room. z = 0 is the inside of the stone.
+local LEFT_WALL = at(-17, 0, 0) * turn(0, -RIGHT_ANGLE, 0) -- x here = z of the world
+local RIGHT_WALL = at(17, 0, 0) * turn(0, RIGHT_ANGLE, 0) -- x here = -z of the world
+local BACK_WALL = at(0, 0, -12) * turn(0, math.pi, 0) -- x here = -x of the world
+local FRONT_WALL = at(0, 0, 22)
+
+local function floor(parent)
+	part(parent, "FloorJoints", vector(33.9, 0.41, 33.9), at(0, -0.245, 5), IRON, Material.Slate)
+	local slabs = Instance.new("Folder")
+	slabs.Name = "FloorSlabs"
+	for column = 1, 13 do
+		for row = 1, 13 do
+			local pale = (column + row) % 2 == 0
+			part(slabs, "Slab", vector(2.46, 0.4, 2.46), at((column - 7) * 2.5, -0.2, 5 + (row - 7) * 2.5),
+				pale and MARBLE_PALE or MARBLE_DARK, Material.Marble)
+		end
+	end
+	for side = -1, 1, 2 do
+		part(slabs, "Edge", vector(0.71, 0.4, 34), at(side * 16.645, -0.2, 5), MARBLE_DARK, Material.Marble)
+		part(slabs, "Edge", vector(32.54, 0.4, 0.71), at(0, -0.2, 5 + side * 16.645), MARBLE_DARK, Material.Marble)
+	end
+	slabs.Parent = parent
+	-- Round inlay where the inspector stands
+	for index, ring in ipairs({ { 6.4, GOLD, Material.Metal }, { 6, PETROL, Material.Marble }, { 3.4, GOLD, Material.Metal }, { 3.1, MARBLE_PALE, Material.Marble } }) do
+		local height = 0.1 + index * 0.03
+		local disc = cylinder(parent, "Inlay", height, ring[1], at(0, index * 0.012 - height / 2, 10), ring[2], ring[3])
+		disc.CanCollide = false
+	end
+end
+
+-- Cut blocks in three rows. A block sinks in a little less or more than the next one.
+local function stoneWall(parent, frame, from, to, top)
+	part(parent, "StoneJoints", vector(to - from, top, WALL - 0.35), frame * at((from + to) / 2, top / 2, (WALL + 0.35) / 2), IRON, Material.Slate)
+	local rows, bottom, count = { 2.9, 2.4, 2.7 }, 0, 0
+	for row, height in ipairs(rows) do
+		height = math.min(height, top - bottom)
+		if height <= 0 then
+			return
+		end
+		local blocks = math.max(1, math.floor((to - from) / 4.4 + 0.5))
+		local width = (to - from) / blocks
+		local edge = from
+		local shift = row % 2 == 0 and blocks > 1 and width / 2 or 0
+		for block = 1, blocks + (shift > 0 and 1 or 0) do
+			local nextEdge = math.min(to, from + block * width - shift)
+			count = count + 1
+			local depth = 0.02 + 0.05 * ((count + row) % 3)
+			part(parent, "Stone", vector(nextEdge - edge - 0.04, height - 0.04, 0.6 - depth),
+				frame * at((edge + nextEdge) / 2, bottom + height / 2, (0.6 + depth) / 2), STONE[count % 3 + 1], Material.Slate)
+			edge = nextEdge
+		end
+		bottom = bottom + height
+	end
+end
+
+local function plasterWall(parent, frame, from, to, bottom, top)
+	part(parent, "Plaster", vector(to - from, top - bottom, WALL - 0.25), frame * at((from + to) / 2, (bottom + top) / 2, (WALL + 0.25) / 2),
+		PLASTER, Material.Plaster)
+end
+
+-- Low skirting and the rail between stone and plaster
+local function rails(parent, frame, from, to, withRail)
+	local middle, width = (from + to) / 2, to - from
+	part(parent, "Skirting", vector(width, 0.6, 0.3), frame * at(middle, 0.3, 0), PETROL, Material.Marble)
+	if withRail then
+		part(parent, "Rail", vector(width, 0.3, 0.6), frame * at(middle, STONE_TOP, 0.12), WALNUT, Material.Wood)
+		part(parent, "RailGold", vector(width, 0.1, 0.5), frame * at(middle, STONE_TOP + 0.2, 0.12), GOLD, Material.Metal)
+	end
+end
+
+local function walls(parent)
+	-- Side walls stand between the back and the front wall, so no two sides lie in one plane.
+	stoneWall(parent, LEFT_WALL, -12, DOOR.from, STONE_TOP)
+	stoneWall(parent, LEFT_WALL, DOOR.to, 22, STONE_TOP)
+	plasterWall(parent, LEFT_WALL, -12, DOOR.from, STONE_TOP, CEILING_AT)
+	plasterWall(parent, LEFT_WALL, DOOR.to, 22, STONE_TOP, CEILING_AT)
+	plasterWall(parent, LEFT_WALL, DOOR.from, DOOR.to, DOOR.top, CEILING_AT)
+	rails(parent, LEFT_WALL, -11.8, DOOR.from - 0.6, true)
+	rails(parent, LEFT_WALL, DOOR.to + 0.6, 21.8, true)
+
+	stoneWall(parent, RIGHT_WALL, -22, 12, STONE_TOP)
+	plasterWall(parent, RIGHT_WALL, -22, 12, STONE_TOP, CEILING_AT)
+	rails(parent, RIGHT_WALL, -21.8, 11.8, true)
+
+	stoneWall(parent, FRONT_WALL, -18.5, 18.5, STONE_TOP)
+	plasterWall(parent, FRONT_WALL, -18.5, 18.5, STONE_TOP, CEILING_AT)
+	rails(parent, FRONT_WALL, -17, 17, true)
+
+	local left, right = -WINDOW.right, -WINDOW.left -- seen along the back wall
+	stoneWall(parent, BACK_WALL, -18.5, left, STONE_TOP)
+	stoneWall(parent, BACK_WALL, left, right, WINDOW.bottom)
+	stoneWall(parent, BACK_WALL, right, 18.5, STONE_TOP)
+	plasterWall(parent, BACK_WALL, -18.5, left, STONE_TOP, CEILING_AT)
+	plasterWall(parent, BACK_WALL, right, 18.5, STONE_TOP, CEILING_AT)
+	plasterWall(parent, BACK_WALL, left, right, WINDOW.top, CEILING_AT)
+	rails(parent, BACK_WALL, -17, left - 0.7, true)
+	rails(parent, BACK_WALL, left - 0.7, right + 0.7, false)
+	rails(parent, BACK_WALL, right + 0.7, 17, true)
+end
+
+local function ceiling(parent)
+	part(parent, "Ceiling", vector(37, 1, 37), at(0, CEILING_AT + 0.5, 5), CEILING, Material.Plaster)
+	for beam = 1, 4 do
+		part(parent, "Beam", vector(34.2, 0.9, 1), at(0, CEILING_AT - 0.45, -14.6 + beam * 7.6), WALNUT_DARK, Material.Wood)
+	end
+end
+
+local function windowAndMoon(parent)
+	local middle, width = (WINDOW.left + WINDOW.right) / 2, WINDOW.right - WINDOW.left
+	local height = WINDOW.top - WINDOW.bottom
+	local z = -12
+	for side = -1, 1, 2 do
+		part(parent, "WindowFrame", vector(0.7, height + 0.3, 2.1), at(middle + side * (width / 2 + 0.3), WINDOW.bottom + height / 2, z - 0.75), MARBLE_PALE, Material.Limestone)
+		-- Steps that make the top look like an arch
+		part(parent, "WindowStep", vector(1.56, 0.86, 1.2), at(middle + side * (width / 2 - 0.72), WINDOW.top - 0.4, z - 0.8), MARBLE_PALE, Material.Limestone)
+		part(parent, "WindowStep", vector(0.7, 1.7, 1), at(middle + side * (width / 2 - 0.32), WINDOW.top - 0.85, z - 0.8), MARBLE_PALE, Material.Limestone)
+		part(parent, "WindowBar", vector(0.2, height, 0.3), at(middle + side * 1.33, WINDOW.bottom + height / 2, z - 0.8), IRON, Material.Metal)
+	end
+	part(parent, "WindowTop", vector(width + 1.9, 0.7, 2.3), at(middle, WINDOW.top + 0.3, z - 0.78), MARBLE_PALE, Material.Limestone)
+	part(parent, "WindowSill", vector(width + 2.1, 0.5, 2.6), at(middle, WINDOW.bottom - 0.2, z - 0.7), MARBLE_PALE, Material.Limestone)
+	for bar = 1, 3 do
+		part(parent, "WindowBar", vector(width, 0.2, 0.26), at(middle, WINDOW.bottom + bar * 2.8, z - 0.8), IRON, Material.Metal)
+	end
+	local glass = part(parent, "WindowGlass", vector(width + 0.04, height + 0.04, 0.1), at(middle, WINDOW.bottom + height / 2, z - 0.8), rgb(120, 170, 200), Material.Glass)
+	glass.Transparency = 0.85
+	glass.CastShadow = false
+
+	-- Placed so that it hangs in the window, seen from the overview camera and from the inspector
+	local centre = vector(30, 18.5, -102)
+	ball(parent, "Moon", 28, at(centre), MOON, Material.Neon).CastShadow = false
+	local toRoom = CFrame.lookAt(centre, vector(0, 9, 20))
+	for _, crater in ipairs({ { 4, 5, 5.5 }, { -5, 2, 4 }, { 1, -6, 6.5 }, { -3, 8.5, 3 }, { 8, -2.5, 3.6 }, { -7.5, -5, 3.4 }, { 0, 1, 2.4 } }) do
+		local x, y, size = crater[1], crater[2], crater[3]
+		local deep = math.sqrt(14 * 14 - x * x - y * y)
+		-- A flat ball that looks out of the moon by a hair
+		local spot = ball(parent, "Crater", size, toRoom * at(x, y, -deep + size * 0.42), CRATER, Material.Neon)
+		spot.CastShadow = false
+	end
+end
+
+local function door(parent)
+	local middle, width = (DOOR.from + DOOR.to) / 2, DOOR.to - DOOR.from
+	for side = -1, 1, 2 do
+		part(parent, "DoorFrame", vector(0.8, DOOR.top + 0.1, 1.9), LEFT_WALL * at(middle + side * (width / 2 + 0.2), DOOR.top / 2, 0.5), WALNUT_DARK, Material.Wood)
+		local leaf = middle + side * width / 4
+		part(parent, "DoorLeaf", vector(width / 2 - 0.05, DOOR.top, 0.5), LEFT_WALL * at(leaf, DOOR.top / 2, 0.9), WALNUT, Material.Wood)
+		for _, y in ipairs({ 2, 6.2, 10.2 }) do
+			part(parent, "DoorBand", vector(width / 2 - 0.7, 0.35, 0.2), LEFT_WALL * at(leaf, y, 0.62), BRONZE, Material.Metal)
+		end
+		part(parent, "DoorHandle", vector(0.25, 1.4, 0.4), LEFT_WALL * at(middle + side * 0.6, 5, 0.5), GOLD, Material.Metal)
+	end
+	part(parent, "DoorSill", vector(width, 0.5, 1.7), LEFT_WALL * at(middle, -0.22, 0.75), PETROL, Material.Marble)
+	part(parent, "DoorTop", vector(width + 2, 0.9, 2.1), LEFT_WALL * at(middle, DOOR.top + 0.35, 0.5), WALNUT_DARK, Material.Wood)
+end
+
+local function column(parent, x, z)
+	local place = at(x, 0, z)
+	part(parent, "ColumnFoot", vector(3.6, 0.9, 3.6), place * at(0, 0.45, 0), PETROL, Material.Marble)
+	part(parent, "ColumnFoot", vector(3.1, 0.5, 3.1), place * at(0, 1.1, 0), GOLD, Material.Metal)
+	cylinder(parent, "Column", 14.2, 2.6, place * at(0, 8.4, 0), MARBLE_PALE, Material.Marble)
+	cylinder(parent, "ColumnBand", 0.5, 2.9, place * at(0, 13.5, 0), GOLD, Material.Metal)
+	part(parent, "ColumnTop", vector(3.1, 0.7, 3.1), place * at(0, 15.8, 0), GOLD, Material.Metal)
+	part(parent, "ColumnTop", vector(3.6, 0.95, 3.6), place * at(0, 16.6, 0), MARBLE_PALE, Material.Limestone)
+end
+
+local function painting(parent)
+	local place = BACK_WALL * at(8.75, 12.4, 0)
+	part(parent, "Painting", vector(7, 4.2, 0.2), place * at(0, 0, 0.12), rgb(196, 132, 74), Material.Fabric)
+	part(parent, "PaintingHill", vector(6.98, 1.9, 0.2), place * at(0, -1.1, 0.08), rgb(52, 84, 92), Material.Fabric)
+	part(parent, "PaintingField", vector(6.96, 1.1, 0.2), place * at(0, -1.6, 0.04), rgb(38, 60, 44), Material.Fabric)
+	for side = -1, 1, 2 do
+		part(parent, "PaintingFrame", vector(0.6, 5.4, 0.5), place * at(side * 3.7, 0, 0), GOLD, Material.Metal)
+		part(parent, "PaintingFrame", vector(6.8, 0.6, 0.46), place * at(0, side * 2.4, 0), GOLD, Material.Metal)
+	end
+end
+
+local function wallLamp(parent, number, place)
+	local lamp = Instance.new("Model")
+	lamp.Name = "WallLamp_" .. number
+	part(lamp, "Plate", vector(0.7, 1.6, 0.2), place * at(0, 0, 0.18), BRONZE, Material.Metal)
+	part(lamp, "Arm", vector(0.2, 0.2, 1), place * at(0, -0.4, -0.4), BRONZE, Material.Metal)
+	part(lamp, "Foot", vector(0.7, 0.15, 0.7), place * at(0, -0.25, -0.9), GOLD, Material.Metal)
+	local glass = part(lamp, "Glass", vector(0.5, 0.9, 0.5), place * at(0, 0.25, -0.9), GLOW, Material.Neon)
+	part(lamp, "Roof", vector(0.8, 0.2, 0.8), place * at(0, 0.8, -0.9), GOLD, Material.Metal)
+	light(glass, "PointLight", LAMP_LIGHT, 1.3, 18)
+	lamp.Parent = parent
+end
+
+local function middleLamp(parent)
+	local place = at(0, 0, 10)
+	cylinder(parent, "LampChain", 2.2, 0.15, place * at(0, 16.9, 0), IRON, Material.Metal)
+	cylinder(parent, "LampRing", 0.35, 3.4, place * at(0, 15.7, 0), BRONZE, Material.Metal)
+	cylinder(parent, "LampCrown", 0.5, 1.4, place * at(0, 16, 0), GOLD, Material.Metal)
+	local glass = ball(parent, "LampGlass", 1.5, place * at(0, 15.1, 0), GLOW, Material.Neon)
+	glass.CastShadow = false
+	light(glass, "PointLight", LAMP_LIGHT, 1.6, 26)
+end
+
+-- Floor, walls, ceiling, window with moon, door, columns and lamps. The wall lamps are the Models
+-- WallLamp_1 to WallLamp_4, each with a Light in its Glass.
+function StandIns.hall()
+	local hall = Instance.new("Folder")
+	hall.Name = "Hall"
+	floor(hall)
+	walls(hall)
+	ceiling(hall)
+	windowAndMoon(hall)
+	door(hall)
+	column(hall, 14.8, -9.8)
+	column(hall, -14.8, -9.8)
+	painting(hall)
+	middleLamp(hall)
+	wallLamp(hall, 1, LEFT_WALL * at(2, 10.3, 0))
+	wallLamp(hall, 2, RIGHT_WALL * at(-2, 10.3, 0))
+	wallLamp(hall, 3, FRONT_WALL * at(-9.5, 10.3, 0))
+	wallLamp(hall, 4, FRONT_WALL * at(9.5, 10.3, 0))
+	return hall
+end
+
+-- Stand ------------------------------------------------------------------------
+
+-- All stands are exactly alike, the name plate too. Pivot = middle of the foot, the front looks to -z.
+function StandIns.stand(number)
+	local stand = Instance.new("Model")
+	stand.Name = "Stand_" .. number
+	local foot = part(stand, "Foot", vector(3.2, 0.4, 3.2), at(0, 0.2, 0), PETROL, Material.Marble)
+	part(stand, "Step", vector(2.9, 0.25, 2.9), at(0, 0.525, 0), WALNUT_DARK, Material.Wood)
+	part(stand, "Body", vector(2.5, 1.7, 2.5), at(0, 1.5, 0), WALNUT, Material.Wood)
+	for x = -1, 1, 2 do
+		for z = -1, 1, 2 do
+			part(stand, "Corner", vector(0.4, 1.74, 0.4), at(x * 1.18, 1.5, z * 1.18), WALNUT_DARK, Material.Wood)
+		end
+	end
+	part(stand, "Band", vector(2.9, 0.2, 2.9), at(0, 2.45, 0), GOLD, Material.Metal)
+	part(stand, "Top", vector(3.2, 0.45, 3.2), at(0, 2.775, 0), MARBLE_PALE, Material.Marble)
+	part(stand, "PlateFrame", vector(1.7, 0.8, 0.14), at(0, 1.55, -1.28), GOLD, Material.Metal)
+	part(stand, "Plate", vector(1.45, 0.55, 0.1), at(0, 1.55, -1.33), BRONZE, Material.Metal)
+	stand.PrimaryPart = foot
+	foot.PivotOffset = at(0, -0.2, 0)
+	return stand
+end
+
+-- The warm spot for one stand: the same for each, high from the front left. Same pivot as the stand.
+function StandIns.standLamp(number)
+	local model = Instance.new("Model")
+	model.Name = "StandLamp_" .. number
+	local head = vector(-1.4, 15.4, -3.4)
+	local place = CFrame.lookAt(head, vector(0, 4.4, 0))
+	local pivot = part(model, "Pivot", vector(0.2, 0.2, 0.2), at(0, 17.9, 0), IRON, Material.Metal)
+	pivot.Transparency = 1
+	pivot.CanCollide = false
+	pivot.PivotOffset = at(0, -17.9, 0)
+	cylinder(model, "Rod", 2.4, 0.14, at(head.X, 16.8, head.Z), IRON, Material.Metal)
+	part(model, "Shade", vector(0.9, 0.9, 1.1), place * at(0, 0, 0.3), BRONZE, Material.Metal)
+	part(model, "Rim", vector(1.05, 1.05, 0.15), place * at(0, 0, -0.3), GOLD, Material.Metal)
+	local glass = part(model, "Glass", vector(0.8, 0.8, 0.1), place * at(0, 0, -0.36), GLOW, Material.Neon)
+	light(glass, "SpotLight", KEY_LIGHT, 5, 24, 48)
+	model.PrimaryPart = pivot
+	return model
+end
+
+-- Hammer -----------------------------------------------------------------------
+
+-- 5.5 long. The middle of Handle is the grip, the head is up (+y) and strikes to the front (-z).
+-- The parts are welded to Handle, light, and touch nothing.
+function StandIns.hammer()
+	local hammer = Instance.new("Model")
+	hammer.Name = "Hammer"
+	local handle = part(hammer, "Handle", vector(0.5, 1.5, 0.5), at(0, 0, 0), WALNUT_DARK, Material.Leather)
+	hammer.PrimaryPart = handle
+	part(hammer, "Knob", vector(0.62, 0.25, 0.62), at(0, -0.825, 0), GOLD, Material.Metal)
+	part(hammer, "Shaft", vector(0.38, 2.5, 0.38), at(0, 1.9, 0), WALNUT, Material.Wood)
+	part(hammer, "Collar", vector(0.7, 0.3, 0.7), at(0, 2.95, 0), GOLD, Material.Metal)
+	part(hammer, "Head", vector(1.35, 1.4, 1.5), at(0, 3.8, 0), STEEL, Material.Metal)
+	for side = -1, 1, 2 do
+		part(hammer, "HeadBand", vector(1.5, 1.5, 0.25), at(0, 3.8, side * 0.62), GOLD, Material.Metal)
+		part(hammer, "HeadFace", vector(1.45, 1.45, 0.6), at(0, 3.8, side * 1.04), STEEL, Material.Metal)
+		part(hammer, "HeadEye", vector(0.12, 0.6, 0.6), at(side * 0.7, 3.8, 0), rgb(32, 78, 160), Material.Metal)
+	end
+	for _, piece in ipairs(hammer:GetChildren()) do
+		piece.Anchored = false
+		piece.Massless = true
+		piece.CanCollide = false
+		piece.CanQuery = false
+		if piece ~= handle then
+			weld(handle, piece)
+		end
+	end
+	return hammer
+end
+
+-- Test figure --------------------------------------------------------------------
+
+-- The joint frames of a normal R6 character, so the arm swings the same way.
+local JOINTS = {
+	{ "RootJoint", "HumanoidRootPart", "Torso", at(0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 1, 0), at(0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 1, 0) },
+	{ "Neck", "Torso", "Head", at(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 1, 0), at(0, -0.6, 0, -1, 0, 0, 0, 0, 1, 0, 1, 0) },
+	{ "Right Shoulder", "Torso", "Right Arm", at(1, 0.5, 0, 0, 0, 1, 0, 1, 0, -1, 0, 0), at(-0.5, 0.5, 0, 0, 0, 1, 0, 1, 0, -1, 0, 0) },
+	{ "Left Shoulder", "Torso", "Left Arm", at(-1, 0.5, 0, 0, 0, -1, 0, 1, 0, 1, 0, 0), at(0.5, 0.5, 0, 0, 0, -1, 0, 1, 0, 1, 0, 0) },
+	{ "Right Hip", "Torso", "Right Leg", at(1, -1, 0, 0, 0, 1, 0, 1, 0, -1, 0, 0), at(0.5, 1, 0, 0, 0, 1, 0, 1, 0, -1, 0, 0) },
+	{ "Left Hip", "Torso", "Left Leg", at(-1, -1, 0, 0, 0, -1, 0, 1, 0, 1, 0, 0), at(-0.5, 1, 0, 0, 0, -1, 0, 1, 0, 1, 0, 0) },
+}
+local COATS = { rgb(36, 96, 120), rgb(176, 112, 40), rgb(48, 74, 146), rgb(140, 66, 44), rgb(66, 104, 58) }
+
+-- A simple robot of blocks with the names and joints of an R6 character. 5.5 high, looks to -z,
+-- pivot = HumanoidRootPart. The number only picks the colour of the coat.
+function StandIns.figure(number)
+	local figure = Instance.new("Model")
+	figure.Name = "Figure"
+	local coat = COATS[(number - 1) % #COATS + 1]
+	local root = part(figure, "HumanoidRootPart", vector(2, 2, 1), at(0, 3, 0), IRON, Material.Metal)
+	root.Transparency = 1
+	root.CanCollide = false
+	figure.PrimaryPart = root
+
+	local function limb(name, size, color, material)
+		return part(figure, name, size, at(0, 3, 0), color, material)
+	end
+	limb("Torso", vector(2, 2, 1), coat, Material.Metal)
+	limb("Head", vector(1.3, 1.2, 1.2), STEEL, Material.Metal)
+	limb("Right Arm", vector(1, 2, 1), STEEL, Material.Metal)
+	limb("Left Arm", vector(1, 2, 1), STEEL, Material.Metal)
+	limb("Right Leg", vector(1, 2, 1), IRON, Material.Metal)
+	limb("Left Leg", vector(1, 2, 1), IRON, Material.Metal)
+
+	for _, joint in ipairs(JOINTS) do
+		local motor = Instance.new("Motor6D")
+		motor.Name = joint[1]
+		motor.Part0, motor.Part1 = figure[joint[2]], figure[joint[3]]
+		motor.C0, motor.C1 = joint[4], joint[5]
+		motor.Part1.CFrame = motor.Part0.CFrame * motor.C0 * motor.C1:Inverse()
+		motor.Part1.Anchored = false
+		motor.Parent = motor.Part0
+	end
+
+	-- Small parts that sit tight on a limb
+	local function trim(name, limbName, size, place, color, material)
+		local limbPart = figure[limbName]
+		local new = part(figure, name, size, limbPart.CFrame * place, color, material)
+		new.Anchored = false
+		new.CanCollide = false
+		new.Massless = true
+		weld(limbPart, new)
+	end
+	trim("Cap", "Head", vector(0.9, 0.3, 0.9), at(0, 0.75, 0), coat, Material.Metal)
+	trim("Visor", "Head", vector(1.06, 0.5, 0.1), at(0, 0.1, -0.61), NIGHT, Material.SmoothPlastic)
+	trim("Belt", "Torso", vector(2.06, 0.3, 1.06), at(0, -0.75, 0), GOLD, Material.Metal)
+	trim("Badge", "Torso", vector(0.5, 0.5, 0.1), at(-0.5, 0.45, -0.51), GOLD, Material.Metal)
+	for side = -1, 1, 2 do
+		trim("Eye", "Head", vector(0.24, 0.24, 0.1), at(side * 0.26, 0.1, -0.64), GLOW, Material.Neon)
+	end
+	return figure
+end
+
+return StandIns
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="12">
+        <Properties>
+          <string name="Name">Stage</string>
+          <string name="Source"><![CDATA[-- The museum on the server: who stands where, who holds the hammer, and the test figures.
+-- It gets places and turns only. It never knows who is real.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+
+local Layout = require(ReplicatedStorage.Shared.Layout)
+local StandIns = require(script.Parent.ServerStandIns)
+
+local Stage = {}
+
+local MAX_LIGHTS = 10 -- also a phone can show this many
+local USUAL_STANDS = 5 -- stands 6 to 9 are made only when they are needed
+local WALL_LAMPS = 4
+local GRIP_TILT = math.rad(-30) -- the hammer leans forward out of a hand that hangs down
+
+local museum, hall, standFolder, botFolder
+local stands = {} -- [number] = { stand, lamp }
+local people = {} -- [id] = { player } or { figure }, for the match that is going on
+local scene = nil -- see Stage.show; nil when everybody may walk
+local nextScene, nextAt = nil, 0 -- waits until the pick of the tie-break is played
+local hammer, grip = nil, nil
+
+local function place3(place, y)
+	return Vector3.new(place[1], y, place[2])
+end
+
+-- Stands and lights --------------------------------------------------------------
+
+local function setStands(used)
+	local lit, wanted = 0, {}
+	for number = 1, USUAL_STANDS do
+		wanted[number] = true
+	end
+	for number in pairs(used) do
+		wanted[number] = true
+	end
+	for number, pair in pairs(stands) do
+		if not wanted[number] then
+			pair.stand:Destroy()
+			pair.lamp:Destroy()
+			stands[number] = nil
+		end
+	end
+	for number in pairs(wanted) do
+		if not stands[number] then
+			local foot, inspector = place3(Layout.stand(number), 0), place3(Layout.INSPECTOR, 0)
+			local pair = { stand = StandIns.stand(number), lamp = StandIns.standLamp(number) }
+			pair.stand:PivotTo(CFrame.lookAt(foot, inspector))
+			pair.lamp:PivotTo(CFrame.lookAt(foot, inspector))
+			pair.stand.Parent = standFolder
+			pair.lamp.Parent = hall
+			stands[number] = pair
+		end
+		local on = used[number] == true
+		stands[number].lamp:FindFirstChildWhichIsA("SpotLight", true).Enabled = on
+		lit = lit + (on and 1 or 0)
+	end
+	for number = 1, WALL_LAMPS do
+		local lamp = hall:FindFirstChild("WallLamp_" .. number)
+		if lamp then -- one light is the lamp over the inspector
+			lamp:FindFirstChildWhichIsA("Light", true).Enabled = lit + 1 + number <= MAX_LIGHTS
+		end
+	end
+end
+
+local function lobbyStands()
+	local used = {}
+	for number = 1, USUAL_STANDS do
+		used[number] = true
+	end
+	setStands(used)
+end
+
+-- People -----------------------------------------------------------------------
+
+local function characterOf(person)
+	return person.figure or person.player.Character
+end
+
+-- Middle of HumanoidRootPart above the floor when the feet stand on it, for R15, R6 and the figures.
+local function rootHeight(character, root)
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	local leg = character:FindFirstChild("Right Leg")
+	return root.Size.Y / 2 + (leg and leg.Size.Y or 0) + (humanoid and humanoid.HipHeight or 0)
+end
+
+-- Returns the place of this player and the place to look at, both { x, z }.
+local function spotOf(id)
+	if scene.phase == "tie" then
+		if id == scene.turn then
+			if scene.picked then
+				local x, _, z = Layout.tieItem(scene.picked)
+				return Layout.tieSpot(scene.picked), { x, z }
+			end
+			return Layout.TIE_PLAYER, Layout.TIE_CENTRE
+		end
+	elseif id == scene.guesser then
+		if scene.smashStand then
+			return Layout.smashSpot(scene.smashStand), Layout.stand(scene.smashStand)
+		end
+		return Layout.INSPECTOR, { Layout.INSPECTOR[1], Layout.INSPECTOR[2] - 10 }
+	end
+	local stand = scene.stands[id]
+	return stand and Layout.seat(stand) or Layout.SIDE, Layout.INSPECTOR
+end
+
+-- Holds one player still at the right place. Moves nothing that is already good, so it can be
+-- called often: that also catches a character that loads late, comes back, or was moved away.
+local function hold(id, person)
+	local character = characterOf(person)
+	local root = character and character.Parent and character:FindFirstChild("HumanoidRootPart")
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if not root or (person.player and (not humanoid or humanoid.Health <= 0)) then
+		return
+	end
+	if humanoid and person.held ~= character then
+		person.held = character
+		person.nameStyle = humanoid.DisplayDistanceType
+		humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+		humanoid.Sit = false
+	end
+	if not root.Anchored then
+		root.Anchored = true
+		root.AssemblyLinearVelocity = Vector3.zero
+		root.AssemblyAngularVelocity = Vector3.zero
+	end
+	local spot, lookAt = spotOf(id)
+	local height = rootHeight(character, root)
+	local goal = CFrame.lookAt(place3(spot, height), place3(lookAt, height))
+	if (root.Position - goal.Position).Magnitude > 0.1 or root.CFrame.LookVector:Dot(goal.LookVector) < 0.999 then
+		character:PivotTo(goal * root.CFrame:ToObjectSpace(character:GetPivot()))
+	end
+end
+
+local function release(person)
+	local character = person.held
+	person.held = nil
+	if not character or not character.Parent then
+		return
+	end
+	local root, humanoid = character:FindFirstChild("HumanoidRootPart"), character:FindFirstChildOfClass("Humanoid")
+	if root then
+		root.Anchored = false
+	end
+	if humanoid then
+		humanoid.DisplayDistanceType = person.nameStyle
+	end
+end
+
+-- Hammer -----------------------------------------------------------------------
+
+local function dropHammer()
+	if grip then
+		grip:Destroy()
+	end
+	if hammer then
+		hammer:Destroy()
+	end
+	hammer, grip = nil, nil
+end
+
+local function holderId()
+	if scene.phase == "tie" then
+		return scene.turn
+	end
+	return scene.guesser
+end
+
+-- Never more than one hammer: the old one goes before a new one is made.
+local function giveHammer()
+	local person = people[holderId()]
+	local character = person and characterOf(person)
+	local hand = character and character.Parent and (character:FindFirstChild("RightHand") or character:FindFirstChild("Right Arm"))
+	if hand and hammer and hammer.Parent == character and grip.Parent == hand then
+		return
+	end
+	dropHammer()
+	if not hand then
+		return -- Stage.step tries again
+	end
+	local place = CFrame.new(0, -hand.Size.Y / 2, 0) * CFrame.Angles(GRIP_TILT, 0, 0)
+	hammer = StandIns.hammer()
+	hammer:PivotTo(hand.CFrame * place)
+	grip = Instance.new("Motor6D")
+	grip.Name = "HammerGrip"
+	grip.Part0, grip.Part1 = hand, hammer.PrimaryPart
+	grip.C0 = place
+	hammer.Parent = character
+	grip.Parent = hand
+end
+
+local function arrange()
+	if scene then
+		for id, person in pairs(people) do
+			hold(id, person)
+		end
+		giveHammer()
+	end
+end
+
+-- Public -----------------------------------------------------------------------
+
+-- Builds the hall. Everything is in Workspace.Museum.
+function Stage.start()
+	museum, standFolder, botFolder = Instance.new("Folder"), Instance.new("Folder"), Instance.new("Folder")
+	museum.Name, standFolder.Name, botFolder.Name = "Museum", "Stands", "Bots"
+	hall = StandIns.hall()
+	hall.Parent, standFolder.Parent, botFolder.Parent = museum, museum, museum
+	lobbyStands()
+	museum.Parent = Workspace
+end
+
+-- A match starts. players: [id] = player. botIds: list of the test players, for which figures are made.
+function Stage.begin(players, botIds)
+	Stage.finish()
+	for id, player in pairs(players) do
+		people[id] = { player = player }
+	end
+	for number, id in ipairs(botIds) do
+		local figure = StandIns.figure(number)
+		figure.Name = tostring(id)
+		figure.Parent = botFolder
+		people[id] = { figure = figure }
+	end
+end
+
+local function apply(new)
+	nextScene = nil
+	if new.phase == "end" then
+		scene = nil
+		dropHammer()
+		for _, person in pairs(people) do
+			release(person)
+		end
+		return
+	end
+	scene = new
+	local used = {}
+	for _, number in pairs(new.stands) do
+		used[number] = true
+	end
+	setStands(used)
+	arrange()
+end
+
+-- new: phase, players (list of ids still here), stands ([id] = number), guesser (id),
+-- smashStand (stand of the last smash of this round, or nil), turn (id, in the tie-break),
+-- picker (id, only while the pick in the tie-break is played), item (1 to 9, what was picked) and swingLeft (seconds of that).
+function Stage.show(new)
+	local here = {}
+	for _, id in ipairs(new.players) do
+		here[id] = true
+	end
+	for id in pairs(people) do
+		if not here[id] then
+			people[id] = nil
+		end
+	end
+	if new.picker and people[new.picker] then
+		-- The picker stands before the vase with the hammer until everybody has seen the blow.
+		apply({ phase = "tie", players = new.players, stands = new.stands, turn = new.picker, picked = new.item })
+		nextScene, nextAt = new, os.clock() + new.swingLeft
+	else
+		apply(new)
+	end
+end
+
+-- Call this often.
+function Stage.step()
+	if nextScene and os.clock() >= nextAt then
+		apply(nextScene)
+	else
+		arrange()
+	end
+end
+
+-- The match is over: figures away, everybody free.
+function Stage.finish()
+	scene, nextScene = nil, nil
+	dropHammer()
+	for _, person in pairs(people) do
+		release(person)
+	end
+	people = {}
+	for _, figure in ipairs(botFolder:GetChildren()) do
+		figure:Destroy()
+	end
+	lobbyStands()
+end
+
+return Stage
+]]></string>
+        </Properties>
+      </Item>
     </Item>
   </Item>
-  <Item class="ServerStorage" referent="8">
+  <Item class="ServerStorage" referent="13">
     <Properties>
       <string name="Name">ServerStorage</string>
     </Properties>
-    <Item class="ModuleScript" referent="9">
+    <Item class="ModuleScript" referent="14">
+      <Properties>
+        <string name="Name">BotAnswers</string>
+        <string name="Source"><![CDATA[-- Made-up answers for the test players, 4 for each question id. Only used in Studio.
+-- Each one is wrong and safe for children, and looks like the real answer in length and style.
+return {
+	q001 = { "Balls", "Stars", "Rings", "Hearts" },
+	q002 = { "Between its back toes", "In a nest of seaweed", "Behind its left ear", "Under its long tail" },
+	q003 = { "White", "Grey", "Brown", "Yellow" },
+	q004 = { "Its belly", "Its eyes", "Its back", "Its ears" },
+	q005 = { "Old shells", "Fish bones", "Lumps of snow", "Bits of driftwood" },
+	q006 = { "Green", "Red", "Black", "Silver" },
+	q008 = { "The wombat", "The dingo", "The kangaroo", "The platypus" },
+	q009 = { "Ears", "Toes", "Eyelids", "Kneecaps" },
+	q010 = { "Fresh lemons", "Wet socks", "Warm chocolate", "Strawberry jam" },
+	q011 = { "Circles", "Triangles", "Stars", "Hearts" },
+	q012 = { "It grows thick fur", "It hops to the sea", "It hugs other frogs", "It sleeps in a bird's nest" },
+	q013 = { "About two hours", "About nine days", "About three weeks", "About two years" },
+	q014 = { "Fresh mint", "Old cheese", "Burnt toast", "Sweet honey" },
+	q015 = { "To take a bath", "To look for friends", "To eat some mud", "To stretch its legs" },
+	q016 = { "A sponge", "A rubber ball", "A big coin", "A smooth stone" },
+	q017 = { "Green slime", "Liquid sand", "Fish oil", "Air bubbles" },
+	q018 = { "A loud bang", "A cloud of ink", "Bright blue light", "A wall of sand" },
+	q019 = { "Its feet", "Its eyes", "Its shell", "Its ears" },
+	q020 = { "Under a sleeping crab", "Inside an old bottle", "Behind a whale's fin", "In a ball of seaweed" },
+	q021 = { "Pink pearls", "Green sea grass", "Black mud", "Soft sea foam" },
+	q022 = { "A bone", "A long hair", "A fingernail", "A nose" },
+	q023 = { "Wax", "Sugar", "Honey", "Salt" },
+	q025 = { "A rose", "A tulip", "A daisy", "A sunflower" },
+	q026 = { "Toys", "Buttons", "Candles", "Necklaces" },
+	q027 = { "Italy", "Brazil", "Australia", "Mexico" },
+	q028 = { "It pops", "It whistles", "It splits open", "It turns white" },
+	q029 = { "Boiled beetroot", "Dried roses", "Red clay", "Cherry skins" },
+	q030 = { "Makes it taste salty", "Turns it bright blue", "Makes it feel hot", "Makes it smell nice" },
+	q031 = { "Pumpkins", "Popcorn", "Pancakes", "Peanuts" },
+	q033 = { "A parrot's nest", "A river bed", "A monkey's cheeks", "An old cave" },
+	q034 = { "A bag of popcorn", "A cheese pizza", "A chocolate doughnut", "A boiled egg" },
+	q035 = { "Green", "Purple", "Orange", "White" },
+	q038 = { "Fresh bread", "Burnt sugar", "Old socks", "Wet dogs" },
+	q039 = { "Herschel's World", "The Ice King", "Caroline's Star", "The Blue Giant" },
+	q040 = { "A school cook", "A famous poet", "A 90-year-old farmer", "A Swiss clockmaker" },
+	q041 = { "Gold", "Pebbles", "Salt", "Snow" },
+	q042 = { "Tennis", "Football", "Basketball", "Bowling" },
+	q043 = { "Bottlenose dolphins", "Grey seals", "Blue whales", "Sea lions" },
+	q044 = { "Seahorses", "Shrimps", "Starfish", "Baby crabs" },
+	q045 = { "Fresh snow", "Old books", "Burnt toast", "Wet stones" },
+	q046 = { "The banana", "The pineapple", "The cherry", "The melon" },
+	q047 = { "The dimplet", "The lipula", "The cupidon", "The mustachion" },
+	q048 = { "Hicculus", "Gulposis", "Burpitis", "Spasmodia" },
+	q049 = { "Gurglitis", "Rumbolosis", "Tummorium", "Growlimus" },
+	q050 = { "Just after lunch", "After a hot bath", "Late in the evening", "When you feel happy" },
+	q051 = { "Kept the rain out", "Scared away insects", "Made them run faster", "Helped them to climb" },
+	q052 = { "Loud music", "Cold milk", "Strong cheese", "Soft pillows" },
+	q053 = { "About one spoon", "About half a cup", "About five litres", "About ten litres" },
+	q054 = { "Hot sand", "Sour milk", "Olive oil", "Lemon juice" },
+	q055 = { "Small stones", "Paper balls", "Snowballs", "Old buttons" },
+	q056 = { "Chicken eggs", "Boiled noodles", "Sweet honey", "Red beans" },
+	q057 = { "Cheese", "Wool", "Potatoes", "Feathers" },
+	q058 = { "A parade", "A blush", "A sunset", "A ballet" },
+	q059 = { "Cooking", "Magic", "Gardening", "Chess" },
+	q061 = { "A lion", "An elephant", "A grey wolf", "A giant otter" },
+	q062 = { "Farmers", "Doctors", "Soldiers", "Teachers" },
+	q063 = { "One summer", "Five years", "Fifty years", "A hundred years" },
+	q064 = { "Snow white", "Dark blue", "Bright gold", "Stone grey" },
+	q065 = { "Purple grapes", "Crushed violets", "Wild berries", "Octopus ink" },
+	q066 = { "A bus stop", "A sleeping cat", "A bird's nest", "A chess board" },
+	q067 = { "Rubber", "Glass", "Leather", "Cork" },
+	q068 = { "A beetle", "A spider", "A ladybird", "A cockroach" },
+	q069 = { "Carpet", "Raincoats", "Pillows", "Toys" },
+	q070 = { "The pelican", "The swan", "The woodpecker", "The heron" },
+	q071 = { "Chess", "Ludo", "Dominoes", "Snakes and ladders" },
+	q072 = { "A can of tomato soup", "A bar of soap", "A box of matches", "A bag of rice" },
+	q073 = { "A gecko on his wall", "A spider web on his hat", "Ivy on his garden wall", "His cat's rough tongue" },
+	q074 = { "The red deer", "The highland cow", "The golden eagle", "The wildcat" },
+	q075 = { "Bright orange", "Dark purple", "Milky white", "Lime green" },
+	q076 = { "Monkeys", "Goats", "Ponies", "Rabbits" },
+	q077 = { "Russia", "Canada", "Brazil", "Spain" },
+	q079 = { "Blocks of ice", "Old train cars", "White clay", "Bales of straw" },
+	q080 = { "In tents", "On boats", "In old trains", "In tree houses" },
+	q081 = { "Old ropes", "Bamboo poles", "Palm leaves", "Fishing nets" },
+	q082 = { "A reindeer", "A goat", "A bulldog", "A parrot" },
+	q084 = { "Pluviance", "Terrasol", "Rainessence", "Aquarome" },
+	q085 = { "A giant worm", "A giant ant", "A giant snail", "A giant fern" },
+	q086 = { "As much as one mouse", "As much as two bikes", "As much as 10 cows", "As much as three pianos" },
+	q087 = { "Strawberry jam", "Cream cheese", "Honey", "Chocolate spread" },
+	q088 = { "It glows", "It hums", "It turns black", "It shrinks" },
+	q089 = { "A pipkin", "A dotlet", "A speckle", "A jotter" },
+	q090 = { "Strong rope", "Little river", "Hard stone", "Small fish" },
+	q091 = { "Parrots", "Goats", "Snakes", "Donkeys" },
+	q092 = { "Finger hat", "Warm paw", "Hand house", "Winter hand" },
+	q093 = { "Clever box", "Light window", "Magic paper", "Glass head" },
+	q094 = { "By drumming", "By clapping", "By waving flags", "By ringing bells" },
+	q095 = { "Wet towels", "Frozen fish", "Old tyres", "Straw hats" },
+	q096 = { "Sand", "Sawdust", "Dry leaves", "Rice" },
+	q097 = { "A giant pumpkin", "A barrel of apples", "A rolling tyre", "A ball of wool" },
+	q098 = { "Old bicycles", "Glass bottles", "Kitchen pans", "Blocks of ice" },
+	q099 = { "The seagulls", "The tour boats", "The church bells", "The fishermen" },
+	q100 = { "A goat's beard", "A sheep's wool", "A lion's mane", "A rabbit's fur" },
+	q101 = { "Its long feelers", "The tips of its feet", "Its open mouth", "Two slits on its head" },
+	q102 = { "Carrots", "Onions", "Mushrooms", "Cabbages" },
+	q103 = { "Tiny eggs", "Tiny leaves", "Grains of sugar", "Drops of wax" },
+	q104 = { "One storm in its clouds", "Its longest rain shower", "One puff of a volcano", "One quake in its ground" },
+	q105 = { "Jupiter", "Mars", "Neptune", "Uranus" },
+	q106 = { "A sea monster", "A blue wolf", "A famous pirate", "A toothpaste shop" },
+	q107 = { "It would eat too much", "It would sleep all day", "It would run away", "It would get too loud" },
+	q108 = { "Giant snails", "Sea turtles", "Wild goats", "Fruit bats" },
+}
+]]></string>
+      </Properties>
+    </Item>
+    <Item class="ModuleScript" referent="15">
       <Properties>
         <string name="Name">Questions</string>
         <string name="Source"><![CDATA[-- Own trivia questions, each with one true answer. Server only: clients must not see this list.
@@ -1199,46 +2524,2996 @@ return {
       </Properties>
     </Item>
   </Item>
-  <Item class="Workspace" referent="10">
+  <Item class="StarterGui" referent="16">
+    <Properties>
+      <string name="Name">StarterGui</string>
+      <token name="ScreenOrientation">2</token>
+    </Properties>
+  </Item>
+  <Item class="StarterPlayer" referent="17">
+    <Properties>
+      <string name="Name">StarterPlayer</string>
+    </Properties>
+    <Item class="StarterPlayerScripts" referent="18">
+      <Properties>
+        <string name="Name">StarterPlayerScripts</string>
+      </Properties>
+      <Item class="Folder" referent="19">
+        <Properties>
+          <string name="Name">Client</string>
+        </Properties>
+        <Item class="ModuleScript" referent="20">
+          <Properties>
+            <string name="Name">ClientStandIns</string>
+            <string name="Source"><![CDATA[-- Simple stand-ins for the art in art/. Each function makes one thing and returns it without a parent.
+-- To use the real art later: change only the function of that thing.
+-- The foot is at (0, 0, 0) and the front looks to -Z.
+local ClientStandIns = {}
+
+local GOLD = Color3.fromRGB(205, 152, 52)
+local DARK_GOLD = Color3.fromRGB(143, 98, 34)
+local BRONZE = Color3.fromRGB(139, 88, 45)
+local DARK_BRONZE = Color3.fromRGB(88, 54, 30)
+local PURPLE = Color3.fromRGB(96, 48, 138)
+local DARK_PURPLE = Color3.fromRGB(62, 31, 94)
+local IVORY = Color3.fromRGB(222, 206, 172)
+local GREY_BEARD = Color3.fromRGB(150, 138, 122)
+local BLACK = Color3.fromRGB(30, 25, 27)
+local ORANGE = Color3.fromRGB(196, 84, 30)
+local BLUE = Color3.fromRGB(32, 78, 158)
+local DARK_BLUE = Color3.fromRGB(20, 46, 100)
+local GREEN = Color3.fromRGB(36, 104, 72)
+local DARK_GREEN = Color3.fromRGB(20, 62, 46)
+local WALNUT = Color3.fromRGB(74, 42, 28)
+local PLASTER = Color3.fromRGB(240, 235, 224)
+local STONE = Color3.fromRGB(62, 78, 84)
+-- Only for the reveal
+local FAKE_PINK = Color3.fromRGB(255, 130, 166)
+local REAL_MINT = Color3.fromRGB(86, 222, 178)
+
+local METAL = Enum.Material.Metal
+local GLAZE = Enum.Material.SmoothPlastic
+local MARBLE = Enum.Material.Marble
+
+local function newModel(name)
+	local model = Instance.new("Model")
+	model.Name = name
+	-- An invisible foot, so that the pivot is always in the same place.
+	local foot = Instance.new("Part")
+	foot.Name = "Foot"
+	foot.Size = Vector3.new(0.1, 0.1, 0.1)
+	foot.CFrame = CFrame.new(0, 0, 0)
+	foot.Transparency = 1
+	foot.Anchored = true
+	foot.CanCollide = false
+	foot.CanTouch = false
+	foot.CanQuery = false
+	foot.CastShadow = false
+	foot.Parent = model
+	model.PrimaryPart = foot
+	return model
+end
+
+local function add(parent, size, place, color, material, class)
+	local part = Instance.new(class or "Part")
+	part.Size = size
+	part.CFrame = typeof(place) == "CFrame" and place or CFrame.new(place)
+	part.Color = color
+	part.Material = material
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanTouch = false
+	part.TopSurface = Enum.SurfaceType.Smooth
+	part.BottomSurface = Enum.SurfaceType.Smooth
+	part.Parent = parent
+	return part
+end
+
+local function block(model, x, y, z, width, height, depth, color, material, turn)
+	local place = CFrame.new(x, y, z)
+	if turn then
+		place = place * CFrame.Angles(0, 0, math.rad(turn))
+	end
+	return add(model, Vector3.new(width, height, depth), place, color, material)
+end
+
+-- A round layer with steps, made from three boxes. The tops differ a little, so nothing flickers.
+local function layer(model, foot, height, width, color, material)
+	local y = foot + height / 2
+	add(model, Vector3.new(width, height, width * 0.5), Vector3.new(0, y, 0), color, material)
+	add(model, Vector3.new(width * 0.5, height - 0.03, width), Vector3.new(0, y, 0), color, material)
+	add(model, Vector3.new(width * 0.8, height - 0.06, width * 0.8), Vector3.new(0, y, 0), color, material)
+end
+
+-- layers: { height, width, color, material } from the foot up. Returns the height of the top.
+local function layers(model, list)
+	local foot = 0
+	for _, item in ipairs(list) do
+		layer(model, foot, item[1], item[2], item[3], item[4])
+		foot = foot + item[1]
+	end
+	return foot
+end
+
+-- Treasures ------------------------------------------------------------------------
+
+local treasures = {}
+
+function treasures.Treasure_Ram(model)
+	layers(model, {
+		{ 0.25, 1.9, WALNUT, Enum.Material.Wood },
+		{ 0.14, 1.6, GOLD, METAL },
+		{ 0.4, 1.25, DARK_BRONZE, METAL },
+		{ 0.45, 1.0, BRONZE, METAL },
+	})
+	block(model, 0, 1.75, -0.1, 1.1, 1.1, 1.15, BRONZE, METAL) -- head
+	block(model, 0, 2.42, 0, 0.86, 0.3, 0.9, DARK_BRONZE, METAL)
+	block(model, 0, 1.6, -0.85, 0.72, 0.7, 0.5, BRONZE, METAL) -- nose
+	block(model, 0, 1.45, -1.16, 0.56, 0.42, 0.16, DARK_BRONZE, METAL)
+	for side = -1, 1, 2 do
+		block(model, side * 0.57, 1.95, -0.42, 0.08, 0.2, 0.22, GOLD, METAL) -- eye
+		-- The horn: a square curl in seven steps
+		local curl = {
+			{ 0.62, 2.55, 0.5, 0.42 }, { 0.98, 2.62, 0.5, 0.48 }, { 1.24, 2.3, 0.44, 0.5 }, { 1.3, 1.86, 0.4, 0.5 },
+			{ 1.2, 1.44, 0.44, 0.42 }, { 0.9, 1.24, 0.38, 0.34 }, { 0.78, 1.5, 0.26, 0.28 },
+		}
+		for index, step in ipairs(curl) do
+			block(model, side * step[1], step[2], 0.02 * index, step[3], step[4], 0.62 - index * 0.04,
+				index % 2 == 0 and DARK_GOLD or GOLD, METAL)
+		end
+	end
+end
+
+function treasures.Treasure_King(model)
+	layers(model, {
+		{ 0.25, 1.7, STONE, MARBLE },
+		{ 0.12, 1.45, GOLD, METAL },
+	})
+	block(model, 0, 0.72, 0, 2.3, 0.7, 1.25, PURPLE, Enum.Material.Fabric) -- robe
+	block(model, 0, 1.12, 0, 1.7, 0.3, 1.1, DARK_PURPLE, Enum.Material.Fabric)
+	block(model, 0, 0.78, -0.66, 0.36, 0.52, 0.12, GOLD, METAL)
+	block(model, 0, 1.75, 0, 1.12, 1.1, 1.05, IVORY, MARBLE) -- head
+	block(model, 0, 1.38, -0.42, 1.2, 0.56, 0.5, GREY_BEARD, MARBLE) -- beard
+	block(model, 0, 1.08, -0.46, 0.7, 0.34, 0.36, GREY_BEARD, MARBLE)
+	block(model, 0, 1.8, -0.58, 0.2, 0.34, 0.2, IVORY, MARBLE) -- nose
+	for side = -1, 1, 2 do
+		block(model, side * 0.28, 1.95, -0.53, 0.2, 0.15, 0.08, BLACK, GLAZE)
+		block(model, side * 0.6, 1.62, 0.05, 0.16, 0.95, 0.86, GREY_BEARD, MARBLE)
+	end
+	block(model, 0, 2.38, 0, 1.36, 0.24, 1.28, GOLD, METAL) -- crown
+	for step = -2, 2 do
+		local height = step % 2 == 0 and 0.62 or 0.4
+		block(model, step * 0.3, 2.48 + height / 2, -0.55, 0.2, height, 0.14, step % 2 == 0 and GOLD or DARK_GOLD, METAL)
+		block(model, step * 0.3, 2.48 + height / 2, 0.55, 0.2, height, 0.14, GOLD, METAL)
+	end
+	block(model, 0, 2.38, -0.66, 0.24, 0.17, 0.08, PURPLE, GLAZE)
+end
+
+function treasures.Treasure_RingVase(model)
+	layers(model, {
+		{ 0.18, 1.2, BLACK, GLAZE },
+		{ 0.16, 0.85, ORANGE, GLAZE },
+		{ 0.3, 1.35, BLACK, GLAZE },
+		{ 0.3, 1.85, ORANGE, GLAZE },
+		{ 0.22, 2.05, BLACK, GLAZE },
+		{ 0.34, 2.02, ORANGE, GLAZE },
+		{ 0.18, 1.7, BLACK, GLAZE },
+		{ 0.24, 1.25, ORANGE, GLAZE },
+		{ 0.5, 0.78, BLACK, GLAZE },
+		{ 0.14, 1.05, ORANGE, GLAZE },
+		{ 0.14, 1.25, BLACK, GLAZE },
+	})
+	for side = -1, 1, 2 do -- two square rings as handles
+		block(model, side * 0.86, 2.34, 0, 0.7, 0.18, 0.26, BLACK, GLAZE)
+		block(model, side * 1.2, 1.98, 0, 0.18, 0.74, 0.24, BLACK, GLAZE)
+		block(model, side * 1.02, 1.66, 0, 0.42, 0.16, 0.22, BLACK, GLAZE)
+	end
+	for step = -2, 2 do -- pattern on the belly
+		block(model, step * 0.2, 1.33, -1.01, 0.11, 0.18, 0.07, BLACK, GLAZE)
+	end
+end
+
+function treasures.Treasure_Egg(model)
+	for x = -1, 1, 2 do
+		for z = -1, 1, 2 do
+			block(model, x * 0.55, 0.22, z * 0.55, 0.26, 0.44, 0.26, GOLD, METAL) -- feet
+			block(model, x * 0.62, 0.08, z * 0.62, 0.34, 0.15, 0.34, DARK_GOLD, METAL)
+		end
+	end
+	local egg = Instance.new("Model")
+	egg.Name = "Body"
+	layers(egg, {
+		{ 0.18, 1.0, DARK_BLUE, GLAZE },
+		{ 0.24, 1.5, BLUE, GLAZE },
+		{ 0.3, 1.85, BLUE, GLAZE },
+		{ 0.2, 2.06, GOLD, METAL },
+		{ 0.42, 1.94, BLUE, GLAZE },
+		{ 0.36, 1.7, BLUE, GLAZE },
+		{ 0.14, 1.56, GOLD, METAL },
+		{ 0.3, 1.26, DARK_BLUE, GLAZE },
+		{ 0.22, 0.82, BLUE, GLAZE },
+		{ 0.16, 0.42, GOLD, METAL },
+	})
+	for _, part in ipairs(egg:GetChildren()) do
+		part.CFrame = part.CFrame + Vector3.new(0, 0.38, 0)
+		part.Parent = model
+	end
+	egg:Destroy()
+	-- A small clock on the front
+	block(model, 0, 1.68, -0.96, 0.9, 0.9, 0.12, GOLD, METAL)
+	block(model, 0, 1.68, -1.01, 0.66, 0.66, 0.1, IVORY, GLAZE)
+	block(model, 0, 1.78, -1.07, 0.07, 0.26, 0.05, BLACK, GLAZE)
+	block(model, 0.09, 1.66, -1.08, 0.22, 0.07, 0.05, BLACK, GLAZE)
+end
+
+function treasures.Treasure_StagVase(model)
+	layers(model, {
+		{ 0.18, 1.25, DARK_GREEN, GLAZE },
+		{ 0.1, 1.05, GOLD, METAL },
+		{ 0.42, 1.2, GREEN, GLAZE },
+		{ 0.46, 1.45, GREEN, GLAZE },
+		{ 0.5, 1.68, GREEN, GLAZE },
+		{ 0.14, 1.78, GOLD, METAL },
+		{ 0.3, 1.5, DARK_GREEN, GLAZE },
+		{ 0.34, 0.95, GREEN, GLAZE },
+		{ 0.16, 1.3, DARK_GREEN, GLAZE },
+	})
+	-- A gold deer with big antlers on the front
+	block(model, 0, 0.95, -0.76, 0.34, 0.5, 0.2, GOLD, METAL)
+	block(model, 0, 0.72, -0.86, 0.24, 0.26, 0.2, DARK_GOLD, METAL)
+	for side = -1, 1, 2 do
+		block(model, side * 0.26, 1.3, -0.87, 0.12, 0.44, 0.12, GOLD, METAL, side * -28)
+		block(model, side * 0.48, 1.62, -0.88, 0.12, 0.44, 0.12, GOLD, METAL, side * -10)
+		block(model, side * 0.38, 1.36, -0.9, 0.36, 0.1, 0.1, GOLD, METAL, side * 20)
+		block(model, side * 1.0, 2.0, 0, 0.5, 0.16, 0.24, GOLD, METAL) -- handles
+		block(model, side * 1.18, 1.6, 0, 0.16, 0.72, 0.22, GOLD, METAL)
+		block(model, side * 1.02, 1.24, 0, 0.42, 0.14, 0.2, GOLD, METAL)
+	end
+end
+
+-- name: one of Layout.TREASURES
+function ClientStandIns.treasure(name)
+	local model = newModel(name)
+	treasures[name](model)
+	return model
+end
+
+-- Pieces ---------------------------------------------------------------------------
+
+local PIECE_COLORS = {
+	Treasure_Ram = { BRONZE, GOLD, DARK_BRONZE },
+	Treasure_King = { PURPLE, IVORY, GOLD },
+	Treasure_RingVase = { ORANGE, BLACK, ORANGE },
+	Treasure_Egg = { BLUE, GOLD, DARK_BLUE },
+	Treasure_StagVase = { GREEN, GOLD, DARK_GREEN },
+	TieItem = { DARK_BLUE, IVORY, GOLD },
+}
+
+-- 12 loose pieces, coloured outside and white plaster inside. The model "Rest" stays on the stand.
+function ClientStandIns.pieces(name)
+	local small = name == "TieItem" and 0.55 or 1
+	local colors = PIECE_COLORS[name]
+	local folder = Instance.new("Folder")
+	folder.Name = "Pieces"
+	for index = 1, 12 do
+		local row = (index - 1) % 3 -- 0 low, 1 middle, 2 high
+		local angle = math.rad(index * 30 + row * 14)
+		local piece = newModel("Piece")
+		local width = (0.62 + 0.13 * (index % 4)) * small
+		local height = (0.8 - 0.13 * (index % 3)) * small
+		add(piece, Vector3.new(width, height, 0.2 * small), CFrame.new(0, 0, 0), colors[index % #colors + 1], GLAZE)
+		add(piece, Vector3.new(width * 0.88, height * 0.86, 0.22 * small), CFrame.new(0.02, -0.03, 0.16 * small), PLASTER, Enum.Material.Plaster)
+		add(piece, Vector3.new(width * 0.42, height * 0.4, 0.2 * small), CFrame.new(width * 0.3, height * 0.5, 0.04) * CFrame.Angles(0, 0, 0.5),
+			colors[(index + 1) % #colors + 1], GLAZE)
+		piece:PivotTo(CFrame.new(math.sin(angle) * 0.7 * small, (0.6 + row * 0.75) * small, -math.cos(angle) * 0.7 * small) * CFrame.Angles(0, -angle, 0))
+		piece.Parent = folder
+	end
+	local rest = newModel("Rest")
+	layer(rest, 0, 0.2 * small, 1.4 * small, colors[1], GLAZE)
+	for index = 1, 6 do
+		local angle = math.rad(index * 60)
+		local height = (0.22 + 0.13 * (index % 3)) * small
+		add(rest, Vector3.new(0.42 * small, height, 0.2 * small),
+			CFrame.new(math.sin(angle) * 0.45 * small, 0.17 * small + height / 2, -math.cos(angle) * 0.45 * small) * CFrame.Angles(0, -angle, 0.12 * (index % 3 - 1)),
+			PLASTER, Enum.Material.Plaster)
+	end
+	rest.Parent = folder
+	return folder
+end
+
+-- One white ball of the dust.
+function ClientStandIns.dust()
+	local ball = add(nil, Vector3.new(1, 1, 1), Vector3.new(0, 0, 0), PLASTER, GLAZE)
+	ball.Name = "Dust"
+	ball.Shape = Enum.PartType.Ball
+	ball.Transparency = 0.45
+	ball.CastShadow = false
+	ball.CanQuery = false
+	return ball
+end
+
+-- Signs ----------------------------------------------------------------------------
+
+-- A triangle standing in the X-Y plane: middle of its base line, its top, width of the base.
+local function triangle(model, base, top, width, color)
+	local up = top - base
+	local height = up.Magnitude
+	local turn = CFrame.fromMatrix(base + up / 2, up.Unit:Cross(Vector3.new(0, 0, 1)), up.Unit)
+	for side = -1, 1, 2 do
+		-- A wedge is high at its own +Z side, so that side goes to the middle line.
+		local place = turn * CFrame.new(side * width / 4, 0, 0) * CFrame.Angles(0, side * -math.pi / 2, 0)
+		add(model, Vector3.new(0.3, height, width / 2), place, color, Enum.Material.Neon, "WedgePart")
+	end
+end
+
+local function word(model, text, color)
+	local board = Instance.new("BillboardGui")
+	board.Name = "Word"
+	board.Size = UDim2.fromOffset(76, 26)
+	board.StudsOffset = Vector3.new(0, -1.35, 0)
+	board.Adornee = model.PrimaryPart
+	board.LightInfluence = 0
+	board.MaxDistance = 80
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.fromScale(1, 1)
+	label.BackgroundColor3 = Color3.fromRGB(11, 39, 51)
+	label.BackgroundTransparency = 0.1
+	label.TextColor3 = color
+	label.Font = Enum.Font.GothamBold
+	label.TextSize = 20
+	label.Text = text
+	label.Parent = board
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 6)
+	corner.Parent = label
+	board.Parent = model
+end
+
+-- result: "fake" = pink zigzag, "real" = mint star with five points. The pivot is the middle.
+function ClientStandIns.sign(result)
+	local model = newModel("Sign")
+	if result == "real" then
+		local outer, inner = 1.05, 0.46
+		local function point(step, radius)
+			local angle = math.rad(step * 36)
+			return Vector3.new(math.sin(angle) * radius, math.cos(angle) * radius, 0)
+		end
+		local width = 2 * inner * math.sin(math.rad(36))
+		for index = 0, 8, 2 do
+			local middle = point(index, inner * math.cos(math.rad(36)))
+			triangle(model, middle, point(index, outer), width, REAL_MINT)
+			triangle(model, middle, Vector3.new(0, 0, 0), width, REAL_MINT)
+		end
+		word(model, "REAL", REAL_MINT)
+	else
+		local x, step = { 0.25, -0.3, 0.3, -0.25 }, 0.62
+		for index = 1, 3 do
+			local from = Vector3.new(x[index], (2 - index) * step + step / 2, 0)
+			local to = Vector3.new(x[index + 1], (2 - index) * step - step / 2, 0)
+			local along = to - from
+			local place = CFrame.new((from + to) / 2 + Vector3.new(0, 0, index * 0.02)) * CFrame.Angles(0, 0, math.atan2(-along.X, along.Y))
+			add(model, Vector3.new(0.3, along.Magnitude + 0.2, 0.3), place, FAKE_PINK, Enum.Material.Neon)
+		end
+		word(model, "FAKE", FAKE_PINK)
+	end
+	for _, part in ipairs(model:GetChildren()) do
+		if part:IsA("BasePart") then
+			part.CanQuery = false
+			part.CastShadow = false
+		end
+	end
+	return model
+end
+
+-- A small brass arrow that hangs over the treasure of the player who is shown. Its tip is the pivot.
+function ClientStandIns.pointer()
+	local model = newModel("Pointer")
+	triangle(model, Vector3.new(0, 0.6, 0), Vector3.new(0, 0, 0), 0.8, Color3.fromRGB(255, 208, 86))
+	for _, part in ipairs(model:GetChildren()) do
+		part.CanQuery = false
+		part.CastShadow = false
+	end
+	return model
+end
+
+-- Tie-break ------------------------------------------------------------------------
+
+-- Three steps for Layout.tieItem: tops at 5, 3 and 1. Its pivot belongs at (0, 0, 0) of the hall.
+function ClientStandIns.tieShelf()
+	local model = newModel("TieShelf")
+	for row = 0, 2 do
+		local top, z = 5 - row * 2, -0.5 + row * 1.5
+		block(model, 0, top / 2 - 0.1, z, 9 - row * 0.04, top - 0.2, 1.5, WALNUT, Enum.Material.Wood)
+		block(model, 0, top - 0.1, z - 0.02, 9.3 - row * 0.04, 0.2, 1.6, IVORY, MARBLE)
+		for column = 0, 2 do
+			local plate = block(model, (column - 1) * 3, top - 0.58, z + 0.77, 1.1, 0.62, 0.08, GOLD, METAL)
+			local gui = Instance.new("SurfaceGui")
+			gui.Face = Enum.NormalId.Back -- the shelf looks to +Z, to the camera
+			gui.CanvasSize = Vector2.new(110, 62)
+			local label = Instance.new("TextLabel")
+			label.Size = UDim2.fromScale(1, 1)
+			label.BackgroundTransparency = 1
+			label.TextColor3 = Color3.fromRGB(34, 12, 7)
+			label.Font = Enum.Font.GothamBold
+			label.TextSize = 56
+			label.Text = tostring(row * 3 + column + 1)
+			label.Parent = gui
+			gui.Parent = plate
+		end
+	end
+	return model
+end
+
+-- All nine look the same.
+function ClientStandIns.tieItem(item)
+	local model = newModel("TieItem_" .. item)
+	layers(model, {
+		{ 0.12, 0.66, GOLD, METAL },
+		{ 0.24, 0.8, DARK_BLUE, GLAZE },
+		{ 0.36, 1.05, DARK_BLUE, GLAZE },
+		{ 0.1, 1.1, IVORY, GLAZE },
+		{ 0.24, 0.9, DARK_BLUE, GLAZE },
+		{ 0.24, 0.46, DARK_BLUE, GLAZE },
+		{ 0.1, 0.7, GOLD, METAL },
+	})
+	return model
+end
+
+return ClientStandIns
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="21">
+          <Properties>
+            <string name="Name">Hud</string>
+            <string name="Source"><![CDATA[-- The small things: the pill at the top, the help button and the names over the heads.
+local Players = game:GetService("Players")
+local GuiService = game:GetService("GuiService")
+local Workspace = game:GetService("Workspace")
+
+local Ui = require(script.Parent:WaitForChild("Ui"))
+local ViewLogic = require(script.Parent:WaitForChild("ViewLogic"))
+
+local Hud = {}
+Hud.belowTopbar = false -- true when the pill had to go under the top bar
+
+local topGui, safeGui, pill, help, words
+local labels = {} -- [id] = { gui, name }
+local nameHome
+
+function Hud.start(playerGui, onHelp)
+	topGui = Ui.make("ScreenGui", {
+		Name = "HudTop",
+		ResetOnSpawn = false,
+		ScreenInsets = Enum.ScreenInsets.TopbarSafeInsets, -- the free part of the top bar
+		DisplayOrder = 5,
+		Parent = playerGui,
+	})
+	safeGui = Ui.make("ScreenGui", {
+		Name = "HudSafe",
+		ResetOnSpawn = false,
+		ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets,
+		DisplayOrder = 5,
+		Parent = playerGui,
+	})
+	nameHome = playerGui
+
+	words = {
+		word = Ui.text("", 18, Ui.font.strong, Ui.color.text),
+		clock = Ui.text("", 18, Ui.font.strong, Ui.color.hint),
+		points = Ui.text("", 18, Ui.font.body, Ui.color.soft),
+	}
+	for index, name in ipairs({ "word", "clock", "line", "points" }) do
+		if name == "line" then
+			words.line = Ui.make("Frame", { Size = UDim2.fromOffset(1, 18), BackgroundColor3 = Ui.color.brass })
+		else
+			words[name].AutomaticSize = Enum.AutomaticSize.X
+			words[name].Size = UDim2.new(0, 0, 1, 0)
+		end
+		words[name].Name = name
+		words[name].LayoutOrder = index
+	end
+	local row = Ui.list("row", 8)
+	row.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	pill = Ui.make("Frame", {
+		Name = "Pill",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		BackgroundColor3 = Ui.color.panel,
+		BackgroundTransparency = Ui.PANEL_TRANSPARENCY,
+		Visible = false,
+		row,
+		Ui.corner(20),
+		Ui.stroke(Ui.color.brass, 0.35),
+		words.word,
+		words.clock,
+		words.line,
+		words.points,
+		Parent = topGui,
+	})
+
+	help = Ui.make("TextButton", {
+		Name = "Help",
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, -8, 0, 4),
+		Size = UDim2.fromOffset(ViewLogic.HELP_SIZE, ViewLogic.HELP_SIZE),
+		BackgroundColor3 = Ui.color.second,
+		FontFace = Ui.font.strong,
+		Text = "?",
+		TextSize = 26,
+		TextColor3 = Ui.color.text,
+		Visible = false,
+		Ui.corner(22),
+		Ui.stroke(Ui.color.brass, 0.35),
+		Parent = safeGui,
+	})
+	help.Activated:Connect(onHelp)
+end
+
+-- Puts the pill in the top bar, or just under it when the free part is too small.
+local function placePill(phase)
+	local screen = Workspace.CurrentCamera.ViewportSize
+	local small = phase == "lobby" or phase == "away" or phase == "end"
+	local width = ViewLogic.pillWidth(screen.X, screen.Y, small)
+	local free = topGui.AbsoluteSize
+	Hud.belowTopbar = free.X < width + 8 or free.Y < ViewLogic.PILL_HEIGHT
+	pill.Size = UDim2.fromOffset(width, ViewLogic.PILL_HEIGHT)
+	if Hud.belowTopbar then
+		pill.Parent = safeGui
+		pill.Position = UDim2.new(0.5, 0, 0, 4 + ViewLogic.PILL_HEIGHT / 2)
+	else
+		-- The middle of the screen when that part is free, else as near as it can be.
+		local left = topGui.AbsolutePosition.X
+		local half = width / 2 + 4
+		local x = math.max(half, math.min(free.X - half, screen.X / 2 - left))
+		pill.Parent = topGui
+		pill.Position = UDim2.new(0, x, 0.5, 0)
+	end
+end
+
+-- description: from ViewLogic.pill
+function Hud.setPill(description, phase)
+	placePill(phase)
+	pill.Visible = true
+	words.word.Text = description.word
+	words.clock.Text = description.clock or ""
+	words.clock.Visible = description.clock ~= nil
+	words.clock.TextColor3 = description.hint and Ui.color.hint or Ui.color.text
+	words.points.Text = description.points or ""
+	words.points.Visible = description.points ~= nil
+	words.line.Visible = description.points ~= nil
+end
+
+function Hud.setHelp(visible)
+	help.Visible = visible
+end
+
+-- The figure of a player of the match: a real character or a test figure.
+function Hud.actor(id)
+	local player = Players:GetPlayerByUserId(id)
+	if player then
+		return player.Character
+	end
+	local museum = Workspace:FindFirstChild("Museum")
+	local bots = museum and museum:FindFirstChild("Bots")
+	return bots and bots:FindFirstChild(tostring(id))
+end
+
+local function newLabel()
+	local name = Ui.text("", 16, Ui.font.strong, Ui.color.text)
+	name.AutomaticSize = Enum.AutomaticSize.X
+	name.Size = UDim2.new(0, 0, 1, 0)
+	local gui = Ui.make("BillboardGui", {
+		Name = "Name",
+		Size = UDim2.fromOffset(160, 24),
+		StudsOffsetWorldSpace = Vector3.new(0, 1.5, 0),
+		AlwaysOnTop = true,
+		LightInfluence = 0,
+		ResetOnSpawn = false,
+		Ui.make("Frame", {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5),
+			Size = UDim2.new(0, 0, 1, 0),
+			AutomaticSize = Enum.AutomaticSize.X,
+			BackgroundColor3 = Ui.color.panel,
+			BackgroundTransparency = 0.15,
+			Ui.corner(6),
+			Ui.pad(7, 0),
+			name,
+		}),
+		Parent = nameHome,
+	})
+	return { gui = gui, name = name }
+end
+
+-- list: from ViewLogic.labels. Call it again now and then: a character can come late.
+function Hud.setLabels(list)
+	local here = {}
+	for _, item in ipairs(list) do
+		here[item.id] = true
+		local label = labels[item.id]
+		if not label then
+			label = newLabel()
+			labels[item.id] = label
+		end
+		local actor = Hud.actor(item.id)
+		label.name.Text = item.name or ""
+		label.gui.Adornee = actor and actor:FindFirstChild("Head") or nil
+		label.gui.Enabled = label.gui.Adornee ~= nil
+	end
+	for id, label in pairs(labels) do
+		if not here[id] then
+			label.gui:Destroy()
+			labels[id] = nil
+		end
+	end
+end
+
+-- Height of the Roblox top bar.
+function Hud.topbarHeight()
+	local inset = GuiService:GetGuiInset()
+	return inset.Y
+end
+
+return Hud
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="LocalScript" referent="22">
+          <Properties>
+            <string name="Name">Main</string>
+            <string name="Source"><![CDATA[-- Start of the client: listens to the server, shows the screens and sends wishes. It decides nothing.
+local GuiService = game:GetService("GuiService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterGui = game:GetService("StarterGui")
+local UserInputService = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
+
+local ViewLogic = require(script.Parent:WaitForChild("ViewLogic"))
+local Hud = require(script.Parent:WaitForChild("Hud"))
+local Panels = require(script.Parent:WaitForChild("Panels"))
+local Props = require(script.Parent:WaitForChild("Props"))
+local Shots = require(script.Parent:WaitForChild("Shots"))
+local Swing = require(script.Parent:WaitForChild("Swing"))
+
+local MESSAGE_SECONDS = 4 -- how long a short message in the lobby stays
+local LOCK_SECONDS = 1 -- a pressed button waits this long for the server
+local SEND_SECONDS = 6 -- the same for an answer: the text filter can be slow
+
+local player = Players.LocalPlayer
+local remotes -- the folder
+
+local latest = nil -- the newest view of the server
+local deadline = nil -- os.clock() when its time is up
+local view = nil -- the view on the screen; older than `latest` while the hammer swings
+local swinging = nil -- "round" or "tie" while the hammer swings
+local lockedUntil = 0
+local state = { helpOpen = false, messageOpen = false, names = {} } -- see ViewLogic.screen
+local typing = { text = "", waiting = false, focused = false } -- see ViewLogic.autoSend
+local typingRound = nil
+local helpSeen = false
+local lastMessage, messageUntil = nil, 0
+local coreParts = {} -- [name of a part of Roblox itself] = { on = wanted, done = what it is now }
+
+-- Drawing ----------------------------------------------------------------------------
+
+local function secondsLeft()
+	return deadline and math.max(0, deadline - os.clock()) or nil
+end
+
+-- The clock is at 0: the server still takes what is on its way, but typing is over.
+local function isTimeUp()
+	return view ~= nil and view.phase == "think" and secondsLeft() == 0
+end
+
+-- Can fail in the first moments of the game, so the clock below calls this again and again.
+local function applyCore()
+	for name, part in pairs(coreParts) do
+		if part.done ~= part.on and pcall(StarterGui.SetCoreGuiEnabled, StarterGui, Enum.CoreGuiType[name], part.on) then
+			part.done = part.on
+		end
+	end
+end
+
+local function setRoblox(screen)
+	local wanted = {
+		Chat = screen.chat,
+		EmotesMenu = screen.freeToMove,
+		Backpack = screen.freeToMove,
+		PlayerList = false, -- it would lie over the help button; our panels have the names
+	}
+	for name, on in pairs(wanted) do
+		coreParts[name] = coreParts[name] or {}
+		coreParts[name].on = on
+	end
+	applyCore()
+	GuiService.TouchControlsEnabled = screen.freeToMove
+end
+
+local function drawPill()
+	if view then
+		local left = secondsLeft()
+		Hud.setPill(ViewLogic.pill(view, left and math.ceil(left), swinging), view.phase)
+		Panels.pillBelow = Hud.belowTopbar
+	end
+end
+
+local function describe()
+	state.text = typing.text
+	state.message = typing.message
+	state.waiting = typing.waiting
+	state.timeUp = isTimeUp()
+	return ViewLogic.screen(view, state)
+end
+
+local function drawLabels()
+	local screen = Workspace.CurrentCamera.ViewportSize
+	Hud.setLabels(ViewLogic.labels(view, ViewLogic.sizes(screen.X, screen.Y).phone))
+end
+
+local function draw()
+	if not view or swinging then
+		return
+	end
+	local screen = describe()
+	setRoblox(screen)
+	drawPill()
+	Panels.show(screen)
+	Hud.setHelp(screen.helpButton)
+	drawLabels()
+	Props.point(screen.shot.kind == "stand" and screen.shot.stand or nil)
+	screen.shot.beside = screen.pad ~= nil
+	Shots.set(screen.shot)
+end
+
+local function startTyping(text)
+	typing.text = text
+	typing.waiting = false
+	typing.focused = false
+	typing.touched, typing.typedAt = false, nil
+	typing.message, typing.sent, typing.sentAt, typing.refused = nil, nil, nil, nil
+end
+
+local function updateState(new)
+	if new.phase == "think" and typingRound ~= new.round then
+		typingRound = new.round
+		startTyping(new.role == "truth" and new.realAnswer or "")
+	elseif new.phase ~= "think" then
+		typingRound = nil
+		startTyping("")
+	end
+	if new.phase == "reveal" and new.role == "guesser" then
+		state.chosen = ViewLogic.chooseStand(new, state.chosen, 0)
+	else
+		state.chosen = nil
+	end
+	if new.phase == "lobby" then
+		if not helpSeen then
+			helpSeen = true
+			state.helpOpen = true
+		end
+		local message = ViewLogic.lobbyMessage(new)
+		if message ~= lastMessage then
+			lastMessage = message
+			messageUntil = os.clock() + MESSAGE_SECONDS
+			state.messageOpen = true
+		end
+	else
+		state.helpOpen = false
+		state.messageOpen = false
+		lastMessage = nil
+	end
+end
+
+local function playNews(news)
+	local first = news[1]
+	swinging = first.item and "tie" or "round"
+	Panels.show({})
+	Hud.setHelp(false)
+	Props.point(nil)
+	for _, item in ipairs(news) do
+		drawPill()
+		Swing.play(item, item.by and Hud.actor(item.by), function()
+			Panels.hit(ViewLogic.hitWords(item.result, item.item ~= nil), item.result)
+		end)
+		Panels.hit(nil)
+	end
+	swinging = nil
+end
+
+-- Shows one new view of the server, with its new smashes first.
+local function goTo(new)
+	local live, old = {}, {}
+	for _, item in ipairs(ViewLogic.news(view, new)) do
+		table.insert(item.live and live or old, item)
+	end
+	Props.prepare(new)
+	for _, item in ipairs(old) do
+		Props.result(item)
+	end
+	if #live > 0 then
+		-- Everything stays as it was, also the points, until the hammer is down.
+		playNews(live)
+	end
+	view = new
+	if new.phase == "score" then
+		Props.showAll(new)
+	end
+	if new ~= latest then
+		return -- a newer one came during the swing
+	end
+	updateState(new)
+	draw()
+	if new.phase == "think" and new.role == "liar" and not typing.focused
+		and UserInputService.PreferredInput == Enum.PreferredInput.KeyboardAndMouse then
+		typing.focused = true -- once in a round
+		Panels.focusBox()
+	end
+end
+
+local busy = false
+local function catchUp()
+	if busy then
+		return
+	end
+	busy = true
+	while view ~= latest do
+		local new = latest
+		local ok, problem = pcall(goTo, new)
+		if not ok then
+			-- A mistake in the picture must not stop the match on this device.
+			warn("Screen: " .. tostring(problem))
+			swinging = nil
+			view = new
+		end
+	end
+	busy = false
+end
+
+-- Wishes ------------------------------------------------------------------------------
+
+local function lock()
+	lockedUntil = os.clock() + LOCK_SECONDS
+	Panels.setLocked(true)
+end
+
+local function sendAnswer()
+	if typing.waiting or view.phase ~= "think" or not string.find(typing.text, "%S") then
+		if view.phase == "think" and not typing.waiting then
+			typing.message = ViewLogic.reasonWords("empty")
+			draw()
+		end
+		return
+	end
+	typing.waiting = true
+	typing.sent = typing.text
+	typing.sentAt = os.clock()
+	remotes.SubmitAnswer:FireServer(typing.text)
+	draw()
+end
+
+local function choose(stand)
+	if state.chosen ~= stand then
+		state.chosen = stand
+		draw()
+	end
+end
+
+local actions = {
+	send = sendAnswer,
+	done = function()
+		lock()
+		remotes.DonePresenting:FireServer()
+	end,
+	smash = function()
+		local entry = ViewLogic.atStand(view, state.chosen)
+		if entry then
+			lock()
+			remotes.Reveal:FireServer(entry.id)
+		end
+	end,
+	stop = function()
+		lock()
+		remotes.Stop:FireServer()
+	end,
+	pick = function(number)
+		lock()
+		remotes.PickTieItem:FireServer(number)
+	end,
+	join = function()
+		lock()
+		remotes.JoinLobby:FireServer()
+	end,
+	previous = function()
+		choose(ViewLogic.chooseStand(view, state.chosen, -1))
+	end,
+	next = function()
+		choose(ViewLogic.chooseStand(view, state.chosen, 1))
+	end,
+	closeHelp = function()
+		state.helpOpen = false
+		messageUntil = os.clock() + MESSAGE_SECONDS
+		draw()
+	end,
+}
+
+local function act(name, value)
+	if view and not swinging then
+		Swing.sound("button")
+		actions[name](value)
+	end
+end
+
+local function onType(text)
+	if text ~= typing.text then
+		typing.text = text
+		typing.touched, typing.typedAt = true, os.clock()
+		if typing.message then
+			typing.message = nil
+			draw()
+		end
+	end
+end
+
+-- Input beside the buttons ----------------------------------------------------------------
+
+local function choosing()
+	return view ~= nil and not swinging and view.phase == "reveal" and view.role == "guesser"
+end
+
+local STEP_KEYS = {
+	[Enum.KeyCode.Q] = "previous",
+	[Enum.KeyCode.ButtonL1] = "previous",
+	[Enum.KeyCode.E] = "next",
+	[Enum.KeyCode.ButtonR1] = "next",
+}
+
+-- A tap on a treasure chooses it. In the tie-break it takes that one.
+local function tap(position)
+	local ray = Workspace.CurrentCamera:ScreenPointToRay(position.X, position.Y)
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = { Props.folder() }
+	local hit = Workspace:Raycast(ray.Origin, ray.Direction * 80, params)
+	local kind, number
+	if hit then
+		kind, number = Props.find(hit.Instance)
+	end
+	if kind == "stand" and choosing() then
+		local entry = ViewLogic.atStand(view, number)
+		if entry and not entry.revealed then
+			choose(number)
+		end
+	elseif kind == "item" and view.phase == "tie" and view.tie.turn == view.you and os.clock() >= lockedUntil then
+		act("pick", number)
+	end
+end
+
+UserInputService.InputBegan:Connect(function(input, used)
+	if used or not view or swinging then
+		return
+	end
+	local step = STEP_KEYS[input.KeyCode]
+	if step and choosing() then
+		act(step)
+	end
+end)
+
+-- For touch and mouse. Not called when a button was under it.
+UserInputService.InputEnded:Connect(function(input, used)
+	local kind = input.UserInputType
+	if not used and view and not swinging and (kind == Enum.UserInputType.MouseButton1 or kind == Enum.UserInputType.Touch) then
+		tap(input.Position)
+	end
+end)
+
+UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(Panels.focus)
+
+local function keyboardChanged()
+	Panels.setTyping(UserInputService.OnScreenKeyboardVisible)
+end
+UserInputService:GetPropertyChangedSignal("OnScreenKeyboardVisible"):Connect(keyboardChanged)
+
+-- Start ----------------------------------------------------------------------------------
+
+local playerGui = player:WaitForChild("PlayerGui")
+Props.start()
+Hud.start(playerGui, function()
+	state.helpOpen = true
+	draw()
+end)
+Panels.start(playerGui, act, onType)
+Shots.start(function()
+	return Panels.covered(Hud.topbarHeight())
+end)
+
+player.CharacterAdded:Connect(function(character)
+	character:WaitForChild("Humanoid", 5)
+	draw()
+end)
+
+local function resized()
+	if view and not swinging then
+		drawPill()
+		Panels.redraw(describe())
+	end
+end
+Workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(resized)
+
+remotes = ReplicatedStorage:WaitForChild("Remotes")
+for _, name in ipairs({ "SubmitAnswer", "DonePresenting", "Reveal", "Stop", "PickTieItem", "JoinLobby" }) do
+	remotes:WaitForChild(name)
+end
+
+remotes:WaitForChild("AnswerResult").OnClientEvent:Connect(function(ok, reason)
+	typing.waiting = false
+	if not ok then
+		-- The text stays in the box.
+		if reason ~= "too fast" then
+			typing.refused = typing.sent
+		end
+		typing.message = ViewLogic.reasonWords(reason)
+	end
+	draw()
+	if not ok and UserInputService.PreferredInput == Enum.PreferredInput.KeyboardAndMouse then
+		Panels.focusBox()
+	end
+end)
+
+remotes:WaitForChild("State").OnClientEvent:Connect(function(new)
+	latest = new
+	if not new.players then
+		state.names = {}
+	end
+	for _, entry in ipairs(new.players or {}) do
+		state.names[entry.id] = entry.name -- stays when the player leaves
+	end
+	deadline = new.secondsLeft and os.clock() + new.secondsLeft or nil
+	lockedUntil = 0
+	Panels.setLocked(false)
+	catchUp()
+end)
+remotes.JoinLobby:FireServer() -- "I am here": the countdown began while the game was still loading
+
+-- The clock, the automatic answer and everything that ends by itself.
+while true do
+	task.wait(0.1)
+	local now = os.clock()
+	applyCore()
+	if lockedUntil > 0 and now >= lockedUntil then
+		lockedUntil = 0
+		Panels.setLocked(false)
+	end
+	if view and not swinging then
+		local below = Panels.pillBelow
+		drawPill()
+		if Panels.pillBelow ~= below then
+			resized() -- the panels move with the pill
+		end
+		if typing.waiting and now - typing.sentAt > SEND_SECONDS then
+			typing.waiting = false
+			draw()
+		elseif view == latest and ViewLogic.autoSend(view, typing, secondsLeft(), now) then
+			sendAnswer()
+		end
+		if isTimeUp() and not state.timeUp then
+			draw()
+		end
+		if state.messageOpen and now >= messageUntil and not state.helpOpen then
+			state.messageOpen = false
+			draw()
+		end
+		if ViewLogic.inMatch(view.phase) then
+			drawLabels() -- a character can come late
+		end
+	end
+end
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="23">
+          <Properties>
+            <string name="Name">Panels</string>
+            <string name="Source"><![CDATA[-- Draws the panels that ViewLogic describes. The same key = the same panel: only its words change,
+-- so the text box keeps its focus and its text.
+local GuiService = game:GetService("GuiService")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
+
+local Ui = require(script.Parent:WaitForChild("Ui"))
+local ViewLogic = require(script.Parent:WaitForChild("ViewLogic"))
+
+local Panels = {}
+
+local gui, act, onType
+local shown = {} -- [place] = { key, frame, set(description), buttons = { [action] = button }, focus }
+local locked = false
+local ring -- shows which button the gamepad is on
+
+local STYLE_FONTS = { small = "body", body = "body", title = "title", question = "title", answer = "title" }
+local TONES = { text = "text", soft = "soft", hint = "hint" }
+
+local function sizes()
+	local screen = Workspace.CurrentCamera.ViewportSize
+	return ViewLogic.sizes(screen.X, screen.Y)
+end
+
+function Panels.start(playerGui, onAction, onText)
+	act, onType = onAction, onText
+	gui = Ui.make("ScreenGui", {
+		Name = "Panels",
+		ResetOnSpawn = false,
+		ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets,
+		DisplayOrder = 4,
+		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+		Parent = playerGui,
+	})
+	ring = Ui.make("Frame", {
+		Name = "Ring",
+		BackgroundTransparency = 1,
+		Position = UDim2.fromOffset(-5, -5),
+		Size = UDim2.new(1, 10, 1, 10),
+		Ui.corner(13),
+		Ui.stroke(Ui.color.text, 0, 3),
+	})
+end
+
+-- Parts of a panel ------------------------------------------------------------------
+
+local function paintButton(button, description)
+	local off = description.off or (locked and not description.free)
+	button.Active = not off
+	button.AutoButtonColor = not off
+	button.Selectable = not off
+	button.BackgroundTransparency = off and 0.45 or 0
+	button.TextTransparency = off and 0.35 or 0
+end
+
+local FREE = { previous = true, next = true, closeHelp = true } -- need no answer of the server
+
+local function newButton(panel, description, width, height, textSize)
+	description.free = FREE[description.action]
+	local button = Ui.make("TextButton", {
+		Name = description.action .. (description.number or ""),
+		Size = UDim2.fromOffset(width, height),
+		BackgroundColor3 = description.main and Ui.color.main or Ui.color.second,
+		FontFace = Ui.font.strong,
+		TextSize = textSize,
+		TextColor3 = description.main and Ui.color.mainText or Ui.color.text,
+		Text = description.text,
+		SelectionImageObject = ring,
+		Ui.corner(9),
+		Ui.stroke(description.main and Ui.color.hint or Ui.color.brass, description.main and 0.4 or 0.55),
+	})
+	local record = { button = button, description = description }
+	function record.set(new)
+		new.free = record.description.free
+		record.description = new
+		button.Text = new.text
+		paintButton(button, new)
+	end
+	paintButton(button, description)
+	button.Activated:Connect(function()
+		local now = record.description
+		if not now.off and (now.free or not locked) then
+			act(now.action, now.number)
+		end
+	end)
+	panel.buttons[description.action .. (description.number or "")] = record
+	return record
+end
+
+local function textWidth(text, size)
+	return math.ceil(utf8.len(text) * size * 0.54) + 26
+end
+
+local makers = {}
+
+function makers.text(_, block, size)
+	local label = Ui.text(block.text, size.text[block.style], Ui.font[STYLE_FONTS[block.style]], Ui.color[TONES[block.tone]])
+	label.AutomaticSize = Enum.AutomaticSize.Y
+	label.Size = UDim2.new(1, 0, 0, 0)
+	label.TextWrapped = true
+	return label, function(new)
+		label.Text = new.text
+		label.TextColor3 = Ui.color[TONES[new.tone]]
+	end
+end
+
+function makers.input(panel, block, size)
+	local sendWidth = size.phone and 92 or 120
+	local box = Ui.make("TextBox", {
+		Name = "Answer",
+		Size = UDim2.new(1, -sendWidth - 8, 0, size.bigButton),
+		BackgroundColor3 = Ui.color.field,
+		FontFace = Ui.font.body,
+		TextSize = size.text.body + 2,
+		TextColor3 = Ui.color.text,
+		PlaceholderText = block.hint,
+		PlaceholderColor3 = Ui.color.soft,
+		Text = block.text,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextWrapped = true,
+		ClearTextOnFocus = false,
+		MultiLine = false,
+		SelectionImageObject = ring,
+		Ui.corner(9),
+		Ui.pad(12, 2),
+		Ui.stroke(Ui.color.brass, 0.2),
+	})
+	local send = newButton(panel, block.button, sendWidth, size.bigButton, size.text.button)
+	send.button.LayoutOrder = 1
+	-- A long answer gets smaller letters, so that all of it stays in the box.
+	local function fit(text)
+		box.TextSize = (utf8.len(text) or 0) > 36 and size.text.least or size.text.body + 2
+	end
+	fit(block.text)
+	local function setOff(off)
+		box.TextEditable = not off
+		box.Selectable = not off
+		if off then
+			box:ReleaseFocus()
+		end
+	end
+	setOff(block.off)
+	box:GetPropertyChangedSignal("Text"):Connect(function()
+		local text = ViewLogic.limitText(box.Text)
+		fit(text)
+		if text == box.Text then
+			onType(text)
+		else
+			box.Text = text -- comes back here with the short text
+		end
+	end)
+	box.FocusLost:Connect(function(enter)
+		if enter then
+			act("send")
+		end
+	end)
+	panel.box = box
+	return Ui.make("Frame", {
+		BackgroundTransparency = 1,
+		Size = UDim2.new(1, 0, 0, size.bigButton),
+		Ui.list("row", 8),
+		box,
+		send.button,
+	}), function(new)
+		setOff(new.off)
+		send.set(new.button)
+	end
+end
+
+local WORDS = { fake = "FAKE", real = "REAL" }
+
+local function newRow(row, textSize, height)
+	local frame = Ui.make("Frame", {
+		BackgroundColor3 = Ui.color.second,
+		BackgroundTransparency = row.you and 0.45 or 1,
+		Ui.corner(4),
+	})
+	local function cell(text, font, color, right, width, align)
+		local label = Ui.text(text, textSize, font, color)
+		label.AnchorPoint = Vector2.new(1, 0)
+		label.Position = UDim2.new(1, -right, 0, 0)
+		label.Size = UDim2.new(0, width, 1, 0)
+		label.TextXAlignment = align
+		label.Parent = frame
+		return label
+	end
+	local wide = textSize * 4.9 -- "12 points"
+	cell(row.total .. (row.total == "1" and " point" or " points"), Ui.font.body, Ui.color.text, 6, wide, Enum.TextXAlignment.Right)
+	local right = 6 + wide + 4
+	if row.plus ~= "" then
+		cell(row.plus, Ui.font.strong, Ui.color.hint, right, textSize * 1.7, Enum.TextXAlignment.Right)
+		right = right + textSize * 1.7 + 4
+	end
+	if row.mark then
+		local color = row.mark == "hammer" and Ui.color.soft or Ui.color[row.mark]
+		if WORDS[row.mark] then
+			cell(WORDS[row.mark], Ui.font.strong, color, right, textSize * 2.7, Enum.TextXAlignment.Left)
+		end
+		right = right + textSize * 2.7 + 4
+		local mark = Ui.mark(row.mark, textSize)
+		mark.AnchorPoint = Vector2.new(1, 0.5)
+		mark.Position = UDim2.new(1, -right, 0.5, 0)
+		mark.Parent = frame
+		right = right + textSize + 6
+	end
+	local name = Ui.text(row.name or "", textSize, row.you and Ui.font.strong or Ui.font.body, Ui.color.text)
+	name.Position = UDim2.fromOffset(6, 0)
+	name.Size = UDim2.new(1, -right - 6, 1, 0)
+	name.TextXAlignment = Enum.TextXAlignment.Left
+	name.TextTruncate = Enum.TextTruncate.AtEnd
+	name.Parent = frame
+	return frame, height
+end
+
+function makers.rows(_, block, size)
+	local two = #block.rows > (size.phone and 4 or 6)
+	local textSize = two and size.text.least or size.text.small
+	local height = textSize + (size.phone and 2 or 6)
+	local columns = two and 2 or 1
+	local frame = Ui.make("Frame", { BackgroundTransparency = 1 })
+	local perColumn = math.ceil(#block.rows / columns)
+	frame.Size = UDim2.new(1, 0, 0, perColumn * height)
+	for index, row in ipairs(block.rows) do
+		local column = math.floor((index - 1) / perColumn)
+		local item = newRow(row, textSize, height)
+		item.Position = UDim2.new(column / columns, column * 6, 0, (index - 1) % perColumn * height)
+		item.Size = UDim2.new(1 / columns, two and -6 or 0, 0, height)
+		item.Parent = frame
+	end
+	-- The rows of one list never change. With another number of rows the key of the panel is new.
+	return frame, function() end
+end
+
+-- Panels --------------------------------------------------------------------------
+
+local function newFrame(name, width)
+	return Ui.make("Frame", {
+		Name = name,
+		AnchorPoint = Vector2.new(0.5, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		Size = UDim2.fromOffset(width, 0),
+		BackgroundColor3 = Ui.color.panel,
+		BackgroundTransparency = Ui.PANEL_TRANSPARENCY,
+		Active = true,
+		Ui.corner(10),
+		Ui.stroke(Ui.color.brass, 0.25),
+	})
+end
+
+local function topOffset()
+	return Panels.pillBelow and 4 + ViewLogic.PILL_HEIGHT + 6 or 4
+end
+
+local build = {}
+
+function build.top(panel, description)
+	local size = sizes()
+	local width = description.small and size.smallPanelWidth or size.panelWidth
+	local frame = newFrame("Top", width)
+	frame.Position = UDim2.new(0.5, 0, 0, topOffset())
+	Ui.pad(size.phone and 12 or 18, size.padding).Parent = frame
+	local column = frame
+	local side
+	if description.side then
+		local text = description.side.text
+		local sideWidth = math.max(88, textWidth(text, size.text.button))
+		side = newButton(panel, description.side, sideWidth, size.bigButton, size.text.button)
+		side.button.LayoutOrder = 2
+		Ui.list("row", 12).Parent = frame
+		column = Ui.make("Frame", {
+			BackgroundTransparency = 1,
+			AutomaticSize = Enum.AutomaticSize.Y,
+			Size = UDim2.new(1, -sideWidth - 12, 0, 0),
+			Parent = frame,
+		})
+		side.button.Parent = frame
+	end
+	Ui.list("column", size.gap).Parent = column
+	local setters = {}
+	for index, block in ipairs(description.blocks) do
+		local object, set = makers[block.kind](panel, block, size)
+		object.LayoutOrder = index
+		object.Parent = column
+		setters[index] = set
+	end
+	panel.frame = frame
+	function panel.set(new)
+		for index, block in ipairs(new.blocks) do
+			setters[index](block)
+		end
+		if side then
+			side.set(new.side)
+		end
+	end
+	function panel.typing(isTyping)
+		-- The phone keyboard covers the lower half: leave out the question.
+		if panel.box then
+			for _, child in ipairs(column:GetChildren()) do
+				if child:IsA("TextLabel") and child.LayoutOrder == 1 then
+					child.Visible = not isTyping
+				end
+			end
+		end
+	end
+end
+
+function build.dock(panel, description)
+	local size = sizes()
+	local row = Ui.list("row", 8)
+	row.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	local frame = Ui.make("Frame", {
+		Name = "Dock",
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.new(0.5, 0, 1, -size.margin),
+		Size = UDim2.fromOffset(size.dockWidth, size.bigButton),
+		BackgroundTransparency = 1,
+		row,
+	})
+	local records = {}
+	for index, item in ipairs(description.buttons) do
+		local textSize = item.main and size.text.button + 2 or size.phone and 16 or size.text.button
+		local width = size.button
+		if item.main then
+			width = size.phone and 96 or 150
+		elseif item.apart then -- measured: these words are 0.42 of the text size for each letter
+			width = math.ceil(utf8.len(item.text) * textSize * 0.46) + 26
+		end
+		local record = newButton(panel, item, width, size.bigButton, textSize)
+		record.button.LayoutOrder = 2 * index
+		record.button.Parent = frame
+		records[index] = record
+		if item.apart then -- so that nobody presses it by accident
+			Ui.make("Frame", {
+				Name = "Apart",
+				BackgroundTransparency = 1,
+				Size = UDim2.fromOffset(size.phone and 8 or 24, 1),
+				LayoutOrder = 2 * index - 1,
+				Parent = frame,
+			})
+		end
+	end
+	panel.frame = frame
+	function panel.set(new)
+		for index, item in ipairs(new.buttons) do
+			records[index].set(item)
+		end
+	end
+end
+
+function build.pad(panel, description)
+	local size = sizes()
+	local step = size.button + 8
+	local screen = Workspace.CurrentCamera.ViewportSize
+	local frame = newFrame("Pad", 3 * step - 8 + 20)
+	frame.AnchorPoint = Vector2.new(0, 0)
+	-- Right of the corner for the thumb, under the title.
+	frame.Position = UDim2.fromOffset(math.ceil(screen.X * 0.2), topOffset() + 2 * size.padding + size.text.title + 8)
+	frame.AutomaticSize = Enum.AutomaticSize.None
+	frame.Size = UDim2.fromOffset(3 * step - 8 + 20, 3 * step - 8 + 20)
+	local records = {}
+	for index, item in ipairs(description.items) do
+		item.action, item.text = "pick", tostring(item.number)
+		local record = newButton(panel, item, size.button, size.button, size.text.title)
+		record.button.Position = UDim2.fromOffset(10 + (index - 1) % 3 * step, 10 + math.floor((index - 1) / 3) * step)
+		record.button.Parent = frame
+		records[index] = record
+	end
+	panel.frame = frame
+	function panel.set(new)
+		for index, item in ipairs(new.items) do
+			item.action, item.text = "pick", tostring(item.number)
+			records[index].set(item)
+		end
+	end
+	-- the first number that is still free
+	for _, item in ipairs(description.items) do
+		if not item.off then
+			panel.focus = "pick" .. item.number
+			break
+		end
+	end
+end
+
+local function remove(place)
+	local panel = shown[place]
+	if panel then
+		if panel.box then
+			panel.box:ReleaseFocus()
+		end
+		if GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(panel.frame) then
+			GuiService.SelectedObject = nil
+		end
+		panel.frame:Destroy()
+		shown[place] = nil
+	end
+end
+
+local function appear(frame)
+	if GuiService.ReducedMotionEnabled then
+		return
+	end
+	local scale = Ui.make("UIScale", { Scale = 0.95, Parent = frame })
+	TweenService:Create(scale, TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+end
+
+-- Puts the gamepad on the main button.
+function Panels.focus()
+	if UserInputService.PreferredInput ~= Enum.PreferredInput.Gamepad then
+		return
+	end
+	for _, place in ipairs({ "dock", "pad", "top" }) do
+		local panel = shown[place]
+		if panel and panel.focus then
+			local target = panel.focus == "input" and panel.box or (panel.buttons[panel.focus] or {}).button
+			if target then
+				GuiService.SelectedObject = target
+				return
+			end
+		end
+	end
+end
+
+-- screen: from ViewLogic.screen, or an empty table to hide everything.
+function Panels.show(screen)
+	local isNew = false
+	for _, place in ipairs({ "top", "dock", "pad" }) do
+		local description, panel = screen[place], shown[place]
+		if not description then
+			remove(place)
+		elseif panel and panel.key == description.key then
+			panel.set(description)
+		else
+			remove(place)
+			panel = { key = description.key, buttons = {}, focus = description.focus }
+			build[place](panel, description)
+			panel.frame.Parent = gui
+			shown[place] = panel
+			appear(panel.frame)
+			isNew = true
+		end
+	end
+	if isNew then
+		Panels.focus()
+	end
+end
+
+-- Another screen size: draw everything again. The text stays, because it is in the description.
+function Panels.redraw(screen)
+	for _, place in ipairs({ "top", "dock", "pad" }) do
+		remove(place)
+	end
+	Panels.show(screen)
+end
+
+function Panels.setLocked(isLocked)
+	if locked == isLocked then
+		return
+	end
+	locked = isLocked
+	for _, panel in pairs(shown) do
+		for _, record in pairs(panel.buttons) do
+			paintButton(record.button, record.description)
+		end
+	end
+end
+
+function Panels.setTyping(isTyping)
+	if shown.top and shown.top.typing then
+		shown.top.typing(isTyping)
+	end
+end
+
+function Panels.focusBox()
+	if shown.top and shown.top.box then
+		shown.top.box:CaptureFocus()
+	end
+end
+
+-- Part of the screen height that the top panel covers, with the top bar.
+function Panels.covered(topbarHeight)
+	local panel = shown.top
+	if not panel then
+		return 0
+	end
+	local height = Workspace.CurrentCamera.ViewportSize.Y
+	return math.min(0.6, (topbarHeight + topOffset() + panel.frame.AbsoluteSize.Y) / height)
+end
+
+-- The word after a hit, low in the picture so that the sign stays free. result nil: away with it.
+function Panels.hit(words, result)
+	local old = gui:FindFirstChild("Hit")
+	if old then
+		old:Destroy()
+	end
+	if not result then
+		return
+	end
+	local size = sizes()
+	local color = Ui.color[result]
+	local label = Ui.text(words, size.phone and 32 or 48, Ui.font.title, color)
+	label.AutomaticSize = Enum.AutomaticSize.XY
+	label.LayoutOrder = 1
+	local row = Ui.list("row", 12)
+	local frame = Ui.make("Frame", {
+		Name = "Hit",
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.new(0.5, 0, 1, -size.margin - 4),
+		AutomaticSize = Enum.AutomaticSize.XY,
+		BackgroundColor3 = Ui.color.panel,
+		BackgroundTransparency = Ui.PANEL_TRANSPARENCY,
+		Ui.corner(10),
+		Ui.stroke(color, 0.2, 2),
+		Ui.pad(20, 8),
+		row,
+		Ui.mark(result, size.phone and 30 or 44),
+		label,
+		Parent = gui,
+	})
+	appear(frame)
+end
+
+return Panels
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="24">
+          <Properties>
+            <string name="Name">Props</string>
+            <string name="Source"><![CDATA[-- The treasures, signs and the shelf of the tie-break. Every client makes its own, so there is
+-- nothing on the server to spy on. Which treasure stands where says nothing.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+
+local Layout = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Layout"))
+local ClientStandIns = require(script.Parent:WaitForChild("ClientStandIns"))
+
+local Props = {}
+
+local folder
+local round = nil -- the round of the treasures that stand there now
+local treasures = {} -- [stand] = model
+local signs = {} -- [stand] = model
+local shelf = nil
+local items = {} -- [item] = model
+local pointer = nil
+local rests = {} -- pieces and other things of this round
+
+function Props.start()
+	folder = Instance.new("Folder")
+	folder.Name = "LocalProps"
+	folder.Parent = Workspace
+end
+
+local function clear(list)
+	for key, object in pairs(list) do
+		object:Destroy()
+		list[key] = nil
+	end
+end
+
+function Props.clear()
+	clear(treasures)
+	clear(signs)
+	clear(items)
+	clear(rests)
+	if shelf then
+		shelf:Destroy()
+		shelf = nil
+	end
+	round = nil
+end
+
+-- The foot of the treasure on this stand. Its front (-Z) looks to the inspector.
+function Props.standPlace(stand)
+	local place, inspector = Layout.stand(stand), Layout.INSPECTOR
+	local foot = Vector3.new(place[1], Layout.STAND_TOP, place[2])
+	return CFrame.lookAt(foot, Vector3.new(inspector[1], Layout.STAND_TOP, inspector[2]))
+end
+
+function Props.itemPlace(item)
+	local x, y, z = Layout.tieItem(item)
+	return CFrame.new(x, y, z) * CFrame.Angles(0, math.pi, 0)
+end
+
+local function put(object, place)
+	object:PivotTo(place)
+	object.Parent = folder
+	return object
+end
+
+-- Keeps something until the next round.
+function Props.keep(object)
+	object.Parent = folder
+	table.insert(rests, object)
+end
+
+-- Sets up what belongs to this view. Shows no result.
+function Props.prepare(view)
+	if view.phase == "tie" then
+		if not shelf then
+			Props.clear()
+			shelf = put(ClientStandIns.tieShelf(), CFrame.new(0, 0, 0))
+			for item = 1, #view.tie.items do
+				items[item] = put(ClientStandIns.tieItem(item), Props.itemPlace(item))
+			end
+		end
+	elseif view.smashed then
+		if round ~= view.round then
+			Props.clear()
+			round = view.round
+			for _, entry in ipairs(view.players) do
+				if entry.stand and entry.id ~= view.guesser then
+					treasures[entry.stand] = put(ClientStandIns.treasure(Layout.treasure(entry.stand)), Props.standPlace(entry.stand))
+				end
+			end
+		end
+	elseif view.phase ~= "end" then
+		Props.clear()
+	end
+end
+
+local function where(news)
+	return news.item and Props.itemPlace(news.item) or Props.standPlace(news.stand)
+end
+
+-- For the swing: where it is, and the names of what is needed.
+function Props.target(news)
+	return {
+		place = where(news),
+		pieces = news.item and "TieItem" or Layout.treasure(news.stand),
+		small = news.item ~= nil,
+	}
+end
+
+-- whole: the sign hangs over a whole treasure. Else it hangs where the broken one was.
+local function placeSign(key, result, place, whole, isItem)
+	local sign = ClientStandIns.sign(result)
+	local up = whole and 4.7 or 2.9
+	if isItem then
+		sign:ScaleTo(0.6)
+		up = whole and 2.5 or 1.1
+	elseif key > 6 then
+		-- These stands are right under the overview camera.
+		sign:ScaleTo(0.6)
+		up = whole and 4.1 or 2.9
+	end
+	signs[key] = put(sign, place * CFrame.new(0, up, 0))
+end
+
+-- What stays after a smash: the treasure is gone or whole, and there is a sign.
+function Props.result(news)
+	local key = news.item and "item" .. news.item or news.stand
+	if signs[key] then
+		return
+	end
+	if news.result == "fake" then
+		local list = news.item and items or treasures
+		local index = news.item or news.stand
+		if list[index] then
+			list[index]:Destroy()
+			list[index] = nil
+		end
+	end
+	placeSign(key, news.result, where(news), news.result == "real", news.item ~= nil)
+end
+
+-- In the score everybody may know it: the treasures that still stand get their sign.
+function Props.showAll(view)
+	for _, entry in ipairs(view.players) do
+		if entry.stand and entry.revealed and not signs[entry.stand] then
+			placeSign(entry.stand, entry.revealed, Props.standPlace(entry.stand), true, false)
+		end
+	end
+end
+
+-- The arrow over the treasure of this stand; nil: no arrow.
+function Props.point(stand)
+	if pointer and (not stand or not pointer.Parent) then
+		pointer:Destroy()
+		pointer = nil
+	end
+	if stand then
+		pointer = pointer or ClientStandIns.pointer()
+		put(pointer, Props.standPlace(stand) * CFrame.new(0, 3.5, 0))
+	end
+end
+
+-- Which stand or item belongs to a part that was tapped.
+function Props.find(part)
+	for stand, model in pairs(treasures) do
+		if part:IsDescendantOf(model) then
+			return "stand", stand
+		end
+	end
+	for item, model in pairs(items) do
+		if part:IsDescendantOf(model) then
+			return "item", item
+		end
+	end
+	return nil
+end
+
+function Props.folder()
+	return folder
+end
+
+return Props
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="25">
+          <Properties>
+            <string name="Name">Shots</string>
+            <string name="Source"><![CDATA[-- The camera. Places come from Layout. During a round it is fixed, outside a match it is the normal one.
+local GuiService = game:GetService("GuiService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
+
+local Layout = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Layout"))
+local ViewLogic = require(script.Parent:WaitForChild("ViewLogic"))
+
+local Shots = {}
+
+local MOVE_SECONDS = 0.6
+local NORMAL_FOV = 70
+local MIN_ZOOM = 6 -- no first person: that locks the mouse, and nobody would see the own arm with the hammer
+local TIE_SHIFT = 3.2 -- studs to the left, so that the shelf is beside the number buttons
+
+local current = { kind = "free" }
+local from, fromFov, startedAt
+local lift = 0 -- smooth
+local shakeUntil = 0
+local covered = function()
+	return 0
+end
+
+local function vector(place)
+	return Vector3.new(place[1], place[2], place[3])
+end
+
+-- Returns the CFrame and the field of view of a shot. part: how much of the screen height the panel covers.
+function Shots.place(shot, part)
+	local kind = shot.kind
+	local eye, target, fov, up
+	if kind == "stand" or kind == "smash" then
+		local a, b = Layout[kind .. "Shot"](shot.stand)
+		eye, target, fov = vector(a), vector(b), Layout.SHOT_FOV[kind]
+		-- people and treasures are 0 to 6 high, a sign 5 to 9
+		up = kind == "smash" and 0.9 or ViewLogic.lookUp(part, fov, (target - eye).Magnitude, 0.8)
+	elseif kind == "tie" then
+		local a, b = Layout.tieShot()
+		eye, target, fov = vector(a), vector(b), Layout.SHOT_FOV.tie
+		up = ViewLogic.lookUp(part, fov, (target - eye).Magnitude, -0.6)
+		if shot.beside then
+			eye = eye - Vector3.new(TIE_SHIFT, 0, 0)
+			target = target - Vector3.new(TIE_SHIFT, 0, 0)
+		end
+	else
+		local a, b = Layout.overviewShot()
+		eye, target, fov = vector(a), vector(b), Layout.SHOT_FOV.overview
+		up = ViewLogic.lookUp(part, fov, (target - eye).Magnitude, 1)
+	end
+	return eye, target, fov, up
+end
+
+-- The camera script of Roblox hides the own character when the camera is close to it, also at a wall.
+-- It stops when our camera starts, and then the character would stay hidden.
+local function showOwnCharacter()
+	local character = Players.LocalPlayer.Character
+	for _, part in ipairs(character and character:GetDescendants() or {}) do
+		if part:IsA("BasePart") or part:IsA("Decal") then
+			part.LocalTransparencyModifier = 0
+		end
+	end
+end
+
+local function step(delta)
+	local camera = Workspace.CurrentCamera
+	if current.kind == "free" or not camera then
+		return
+	end
+	if camera.CameraType ~= Enum.CameraType.Scriptable then
+		camera.CameraType = Enum.CameraType.Scriptable
+		showOwnCharacter()
+	end
+	local eye, target, fov, up = Shots.place(current, covered())
+	lift = lift + (up - lift) * math.min(1, delta * 8)
+	local goal = CFrame.lookAt(eye, target + Vector3.new(0, lift, 0))
+	local part = GuiService.ReducedMotionEnabled and 1 or math.min(1, (os.clock() - startedAt) / MOVE_SECONDS)
+	if part < 1 then
+		part = part * part * (3 - 2 * part)
+		goal = from:Lerp(goal, part)
+		fov = fromFov + (fov - fromFov) * part
+	end
+	local left = shakeUntil - os.clock()
+	if left > 0 then
+		local size = left * 1.6
+		goal = goal * CFrame.new((math.random() - 0.5) * size, (math.random() - 0.5) * size, 0)
+	end
+	camera.CFrame = goal
+	camera.FieldOfView = fov
+end
+
+-- getCovered(): part of the screen height under the top panel.
+function Shots.start(getCovered)
+	covered = getCovered
+	Players.LocalPlayer.CameraMinZoomDistance = MIN_ZOOM
+	RunService:BindToRenderStep("MatchCamera", Enum.RenderPriority.Camera.Value + 1, step)
+end
+
+local function same(a, b)
+	return a.kind == b.kind and a.stand == b.stand and a.beside == b.beside
+end
+
+function Shots.set(shot)
+	local camera = Workspace.CurrentCamera
+	if shot.kind == "free" then
+		-- Always, also when it was free before: the character can be new.
+		current = shot
+		camera.CameraType = Enum.CameraType.Custom
+		camera.FieldOfView = NORMAL_FOV
+		local character = Players.LocalPlayer.Character
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		if humanoid then
+			camera.CameraSubject = humanoid
+		end
+	elseif not same(shot, current) then
+		if current.kind == "free" then
+			lift = 0
+		end
+		from, fromFov, startedAt = camera.CFrame, camera.FieldOfView, os.clock()
+		current = shot
+	end
+end
+
+function Shots.shake()
+	if not GuiService.ReducedMotionEnabled then
+		shakeUntil = os.clock() + 0.15
+	end
+end
+
+return Shots
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="26">
+          <Properties>
+            <string name="Name">Swing</string>
+            <string name="Source"><![CDATA[-- One blow of the hammer: arm, burst, dust, sign and sounds. Only shows what the server already decided.
+local Debris = game:GetService("Debris")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local SoundService = game:GetService("SoundService")
+
+local Layout = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Layout"))
+local ClientStandIns = require(script.Parent:WaitForChild("ClientStandIns"))
+local Props = require(script.Parent:WaitForChild("Props"))
+local Shots = require(script.Parent:WaitForChild("Shots"))
+local ViewLogic = require(script.Parent:WaitForChild("ViewLogic"))
+
+local Swing = {}
+
+-- Files that come with Roblox (names seen in the list of Studio 0.751).
+local SOUNDS = {
+	smash = { "rbxasset://sounds/impact_explosion_03.mp3", 0.35 },
+	bounce = { "rbxasset://sounds/action_jump_land.mp3", 0.6 },
+	button = { "rbxasset://sounds/volume_slider.ogg", 0.2 },
+}
+local made = {}
+
+function Swing.sound(name)
+	local sound = made[name]
+	if not sound then
+		sound = Instance.new("Sound")
+		sound.Name = name
+		sound.SoundId = SOUNDS[name][1]
+		sound.Volume = SOUNDS[name][2]
+		sound.Parent = SoundService
+		made[name] = sound
+	end
+	sound:Play()
+end
+
+-- The arm ------------------------------------------------------------------------
+
+local function findJoint(actor)
+	local arm, torso = actor:FindFirstChild("RightUpperArm"), actor:FindFirstChild("Torso")
+	local joint = arm and arm:FindFirstChild("RightShoulder") or torso and torso:FindFirstChild("Right Shoulder")
+	if joint and (joint:IsA("Motor6D") or joint:IsA("AnimationConstraint")) then
+		return joint
+	end
+	return nil
+end
+
+-- How the joint itself is turned in its first part. R6, R15 and the hammer all differ.
+local function turnOf(joint)
+	local base = joint:IsA("Motor6D") and joint.C0 or joint.Attachment0 and joint.Attachment0.CFrame or CFrame.new()
+	return base - base.Position
+end
+
+local function setPose(shoulder, grip, seconds, news)
+	local row = news.item and math.ceil(news.item / 3)
+	local arm, hammer, inwards = ViewLogic.swingPose(seconds, news.result, row)
+	local armTurn = CFrame.Angles(math.rad(arm), 0, 0)
+	if shoulder and shoulder.Parent then
+		local turn = turnOf(shoulder)
+		shoulder.Transform = turn:Inverse() * armTurn * turn
+	else
+		armTurn = CFrame.new()
+	end
+	if grip and grip.Parent then
+		-- The hammer points the same way whatever the arm does.
+		local goal = CFrame.Angles(0, math.rad(inwards), 0) * CFrame.Angles(math.rad(hammer), 0, 0)
+		grip.Transform = turnOf(grip):Inverse() * armTurn:Inverse() * goal
+	end
+end
+
+-- The burst ------------------------------------------------------------------------
+
+local function dust(place, small)
+	for _ = 1, 9 do
+		local ball = ClientStandIns.dust()
+		local side = Vector3.new(math.random() - 0.5, math.random() * 0.7, math.random() - 0.5)
+		local start = place.Position + Vector3.new(0, small and 0.6 or 1.4, 0) + side
+		local size = (small and 0.5 or 1) * (0.7 + math.random() * 0.8)
+		ball.Parent = Props.folder()
+		task.spawn(function()
+			local begun = os.clock()
+			local life = 0.7 + math.random() * 0.5
+			while os.clock() - begun < life do
+				local part = (os.clock() - begun) / life
+				local grow = size * (0.5 + 1.8 * math.sqrt(part))
+				ball.Size = Vector3.new(grow, grow, grow)
+				ball.Position = start + side * (4 * math.sqrt(part))
+				ball.Transparency = 0.5 + 0.5 * part
+				RunService.Heartbeat:Wait()
+			end
+			ball:Destroy()
+		end)
+	end
+end
+
+local function flash(place, color)
+	local holder = Instance.new("Part")
+	holder.Name = "Flash"
+	holder.Anchored = true
+	holder.CanCollide = false
+	holder.CanQuery = false
+	holder.Transparency = 1
+	holder.Size = Vector3.new(0.2, 0.2, 0.2)
+	holder.Position = place.Position + Vector3.new(0, 2, 0)
+	local light = Instance.new("PointLight")
+	light.Color = color
+	light.Range = 14
+	light.Brightness = 3
+	light.Parent = holder
+	holder.Parent = Props.folder()
+	Debris:AddItem(holder, 0.4)
+end
+
+local function flyPieces(folder, place, small)
+	local pieces = {}
+	local power = small and 0.6 or 1
+	for _, piece in ipairs(folder:GetChildren()) do
+		piece:PivotTo(place * piece:GetPivot())
+		if piece.Name == "Piece" then
+			local out = piece:GetPivot().Position - place.Position
+			local flat = Vector3.new(out.X, 0, out.Z)
+			flat = flat.Magnitude > 0.01 and flat.Unit or Vector3.new(1, 0, 0)
+			table.insert(pieces, {
+				model = piece,
+				at = piece:GetPivot(),
+				speed = (flat * (3 + math.random() * 4) + Vector3.new(0, 5 + math.random() * 6, 0)) * power,
+				spin = Vector3.new(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * 14,
+			})
+		end
+	end
+	Props.keep(folder)
+	task.spawn(function()
+		local begun = os.clock()
+		while os.clock() - begun < 4.5 do
+			local delta = math.min(0.05, RunService.Heartbeat:Wait())
+			for _, piece in ipairs(pieces) do
+				if piece.speed and piece.model.Parent then
+					piece.speed = piece.speed - Vector3.new(0, 26 * delta, 0)
+					local position = piece.at.Position + piece.speed * delta
+					local turn = CFrame.Angles(piece.spin.X * delta, piece.spin.Y * delta, piece.spin.Z * delta)
+					if position.Y < 0.25 then
+						position = Vector3.new(position.X, 0.25, position.Z)
+						if piece.speed.Magnitude < 4 then
+							piece.speed = nil
+						else -- a small jump on the floor
+							piece.speed = Vector3.new(piece.speed.X * 0.45, -piece.speed.Y * 0.28, piece.speed.Z * 0.45)
+							piece.spin = piece.spin * 0.4
+						end
+					end
+					piece.at = CFrame.new(position) * turn * (piece.at - piece.at.Position)
+					piece.model:PivotTo(piece.at)
+				end
+			end
+			local fade = os.clock() - begun - 4
+			if fade > 0 then
+				for _, piece in ipairs(pieces) do
+					for _, part in ipairs(piece.model:GetChildren()) do
+						if part.Name ~= "Foot" then
+							part.Transparency = math.min(1, fade * 2)
+						end
+					end
+				end
+			end
+		end
+		for _, piece in ipairs(pieces) do
+			piece.model:Destroy()
+		end
+	end)
+end
+
+-- One swing ------------------------------------------------------------------------
+
+local function waitForActor(actor, spot)
+	local begun = os.clock()
+	while os.clock() - begun < 0.5 do
+		local root = actor and actor:FindFirstChild("HumanoidRootPart")
+		if root then
+			local x, z = root.Position.X - spot[1], root.Position.Z - spot[2]
+			if x * x + z * z <= 9 then
+				return
+			end
+		end
+		RunService.Heartbeat:Wait()
+	end
+end
+
+-- news: one item of ViewLogic.news. onHit(): called at the moment of the result. Waits until it is over.
+function Swing.play(news, actor, onHit)
+	if news.stand then
+		waitForActor(actor, Layout.smashSpot(news.stand))
+		Shots.set({ kind = "smash", stand = news.stand })
+	else
+		waitForActor(actor, Layout.tieSpot(news.item))
+		Shots.set({ kind = "tie" }) -- the number buttons are away: the shelf in the middle
+	end
+	local target = Props.target(news)
+	local shoulder = actor and findJoint(actor)
+	local grip = actor and actor:FindFirstChild("HammerGrip", true)
+	if grip and not grip:IsA("Motor6D") then
+		grip = nil
+	end
+	-- Nothing before the hit depends on the result.
+	local begun = os.clock()
+	local connection = RunService.PreSimulation:Connect(function()
+		setPose(shoulder, grip, os.clock() - begun, news)
+	end)
+	task.wait(ViewLogic.HIT_SECONDS)
+
+	local ok, problem = pcall(function()
+		if news.result == "fake" then
+			Swing.sound("smash")
+			flash(target.place, Color3.fromRGB(255, 130, 166))
+			flyPieces(ClientStandIns.pieces(target.pieces), target.place, target.small)
+			dust(target.place, target.small)
+			Shots.shake()
+		else
+			Swing.sound("bounce")
+			flash(target.place, Color3.fromRGB(86, 222, 178))
+		end
+		Props.result(news)
+		onHit()
+	end)
+	if not ok then
+		warn("Swing: " .. tostring(problem))
+	end
+
+	task.wait(ViewLogic.SWING_SECONDS - ViewLogic.HIT_SECONDS)
+	connection:Disconnect()
+	if shoulder and shoulder.Parent then
+		shoulder.Transform = CFrame.new()
+	end
+	if grip and grip.Parent then
+		grip.Transform = CFrame.new()
+	end
+end
+
+return Swing
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="27">
+          <Properties>
+            <string name="Name">Ui</string>
+            <string name="Source"><![CDATA[-- Colours, fonts and small helpers for everything on the screen.
+local Ui = {}
+
+Ui.color = {
+	panel = Color3.fromRGB(11, 39, 51), -- #0B2733
+	field = Color3.fromRGB(5, 22, 30),
+	text = Color3.fromRGB(248, 244, 233), -- #F8F4E9
+	soft = Color3.fromRGB(197, 187, 166), -- #C5BBA6
+	main = Color3.fromRGB(246, 190, 64), -- #F6BE40
+	mainText = Color3.fromRGB(34, 12, 7), -- #220C07
+	second = Color3.fromRGB(28, 90, 108), -- #1C5A6C
+	hint = Color3.fromRGB(255, 208, 86), -- #FFD056
+	brass = Color3.fromRGB(176, 134, 62),
+	fake = Color3.fromRGB(255, 130, 166), -- #FF82A6, only after the reveal
+	real = Color3.fromRGB(86, 222, 178), -- #56DEB2, only after the reveal
+}
+Ui.PANEL_TRANSPARENCY = 0.1
+
+local SERIF = Font.fromEnum(Enum.Font.Merriweather).Family
+local SANS = Font.fromEnum(Enum.Font.GothamMedium).Family
+Ui.font = {
+	title = Font.new(SERIF, Enum.FontWeight.Bold),
+	body = Font.new(SANS, Enum.FontWeight.Medium),
+	strong = Font.new(SANS, Enum.FontWeight.Bold),
+}
+
+-- Makes an instance. The number keys of `properties` are its children.
+function Ui.make(class, properties)
+	local object = Instance.new(class)
+	local parent = properties.Parent
+	if object:IsA("GuiObject") then
+		object.BorderSizePixel = 0
+	end
+	for key, value in pairs(properties) do
+		if type(key) == "string" and key ~= "Parent" then
+			object[key] = value
+		end
+	end
+	for _, child in ipairs(properties) do
+		child.Parent = object
+	end
+	object.Parent = parent
+	return object
+end
+
+function Ui.corner(radius)
+	return Ui.make("UICorner", { CornerRadius = UDim.new(0, radius) })
+end
+
+function Ui.stroke(color, transparency, thickness)
+	return Ui.make("UIStroke", {
+		Color = color,
+		Transparency = transparency,
+		Thickness = thickness or 1,
+		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+	})
+end
+
+function Ui.pad(x, y)
+	return Ui.make("UIPadding", {
+		PaddingLeft = UDim.new(0, x),
+		PaddingRight = UDim.new(0, x),
+		PaddingTop = UDim.new(0, y or x),
+		PaddingBottom = UDim.new(0, y or x),
+	})
+end
+
+function Ui.list(direction, gap, across)
+	local row = direction == "row"
+	return Ui.make("UIListLayout", {
+		FillDirection = row and Enum.FillDirection.Horizontal or Enum.FillDirection.Vertical,
+		HorizontalAlignment = row and Enum.HorizontalAlignment.Left or Enum.HorizontalAlignment.Center,
+		VerticalAlignment = row and Enum.VerticalAlignment.Center or Enum.VerticalAlignment.Top,
+		Padding = UDim.new(0, gap),
+		SortOrder = Enum.SortOrder.LayoutOrder,
+		Wraps = across == true,
+	})
+end
+
+function Ui.text(text, size, font, color)
+	return Ui.make("TextLabel", {
+		BackgroundTransparency = 1,
+		FontFace = font,
+		TextSize = size,
+		TextColor3 = color,
+		Text = text,
+	})
+end
+
+local function bar(parent, x, y, length, thickness, turn, color)
+	Ui.make("Frame", {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(x, y),
+		Size = UDim2.fromScale(length, thickness),
+		Rotation = turn,
+		BackgroundColor3 = color,
+		Parent = parent,
+	})
+end
+
+-- A small drawn sign: "fake" = zigzag, "real" = star with five points, "hammer".
+function Ui.mark(kind, size)
+	local box = Ui.make("Frame", { Name = "Mark", BackgroundTransparency = 1, Size = UDim2.fromOffset(size, size) })
+	if kind == "fake" then
+		bar(box, 0.5, 0.21, 0.48, 0.2, 145, Ui.color.fake)
+		bar(box, 0.5, 0.5, 0.5, 0.2, 35, Ui.color.fake)
+		bar(box, 0.5, 0.79, 0.48, 0.2, 145, Ui.color.fake)
+	elseif kind == "real" then
+		for step = 0, 4 do -- five lines from point to point
+			local angle = math.rad(step * 72)
+			bar(box, 0.5 + math.sin(angle) * 0.13, 0.53 - math.cos(angle) * 0.13, 0.9, 0.15, step * 72, Ui.color.real)
+		end
+		bar(box, 0.5, 0.53, 0.3, 0.3, 0, Ui.color.real)
+	else
+		bar(box, 0.46, 0.62, 0.15, 0.74, 35, Ui.color.soft)
+		bar(box, 0.66, 0.32, 0.62, 0.32, 35, Ui.color.brass)
+	end
+	return box
+end
+
+return Ui
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="28">
+          <Properties>
+            <string name="Name">ViewLogic</string>
+            <string name="Source"><![CDATA[-- What is on the screen: a view of the server goes in, a plain description comes out.
+-- No Roblox calls, so it can be tested on a PC. It only knows what the server sent.
+local ViewLogic = {}
+
+ViewLogic.MAX_LETTERS = 80
+ViewLogic.HUD_SHARE = 0.036 -- of the screen, for everything that is always visible
+ViewLogic.PILL_HEIGHT = 40
+ViewLogic.HELP_SIZE = 44
+ViewLogic.SWING_SECONDS = 2.5
+ViewLogic.HIT_SECONDS = 0.85
+ViewLogic.HINT_SECONDS = 5 -- the clock gets the hint colour
+
+local IN_ROUND = { question = true, think = true, present = true, reveal = true }
+
+-- Sizes ------------------------------------------------------------------------
+
+-- Roblox text sizes are the height of a whole line. The letters are about 0.8 of that,
+-- so 15 is the smallest one that is still 12 px in the usual way of counting.
+function ViewLogic.sizes(width, height)
+	local phone = math.min(width, height) < 500
+	local margin = phone and 8 or 16
+	return {
+		phone = phone,
+		margin = margin,
+		panelWidth = math.min(560, width - 2 * margin),
+		smallPanelWidth = math.min(phone and 340 or 420, width - 2 * margin),
+		dockWidth = math.min(560, math.floor(width * 0.6)), -- stays out of the corners for the thumbs
+		padding = phone and 9 or 16,
+		gap = phone and 5 or 8,
+		button = phone and 44 or 48,
+		bigButton = 52,
+		text = phone and { least = 15, small = 15, body = 18, title = 20, question = 20, answer = 22, button = 18 }
+			or { least = 15, small = 18, body = 22, title = 26, question = 27, answer = 32, button = 21 },
+	}
+end
+
+-- Width of the pill. With the help button beside it, both together keep to the same share.
+function ViewLogic.pillWidth(width, height, withHelp)
+	local area = ViewLogic.HUD_SHARE * width * height
+	if withHelp then
+		area = area - ViewLogic.HELP_SIZE * ViewLogic.HELP_SIZE
+	end
+	return math.min(360, math.floor(area / ViewLogic.PILL_HEIGHT))
+end
+
+-- Players ----------------------------------------------------------------------
+
+function ViewLogic.player(view, id)
+	for _, entry in ipairs(view.players or {}) do
+		if entry.id == id then
+			return entry
+		end
+	end
+	return nil
+end
+
+-- names: [id] = name of everybody seen in this match, also of players who left.
+local function nameOf(view, id, names)
+	local entry = ViewLogic.player(view, id)
+	return entry and entry.name or names and names[id] or "A player"
+end
+
+local function pointsText(count)
+	return count == 1 and "1 point" or count .. " points"
+end
+
+function ViewLogic.inRound(phase)
+	return IN_ROUND[phase] == true
+end
+
+function ViewLogic.inMatch(phase)
+	return IN_ROUND[phase] == true or phase == "score" or phase == "tie"
+end
+
+-- The stands ---------------------------------------------------------------------
+
+-- Tellers the inspector can still choose, from the lowest stand to the highest.
+function ViewLogic.choices(view)
+	local list = {}
+	for _, entry in ipairs(view.players or {}) do
+		if entry.stand and entry.id ~= view.guesser and not entry.revealed then
+			table.insert(list, entry)
+		end
+	end
+	table.sort(list, function(a, b)
+		return a.stand < b.stand
+	end)
+	return list
+end
+
+-- step 0: keep this stand, or take the first one that is free. 1 and -1: next and previous.
+function ViewLogic.chooseStand(view, current, step)
+	local list = ViewLogic.choices(view)
+	if #list == 0 then
+		return nil
+	end
+	for index, entry in ipairs(list) do
+		if entry.stand == current then
+			return list[(index - 1 + step) % #list + 1].stand
+		elseif current and entry.stand > current then
+			-- the old one is gone: this is the one after it
+			return step < 0 and list[(index - 2) % #list + 1].stand or entry.stand
+		end
+	end
+	return step < 0 and list[#list].stand or list[1].stand
+end
+
+function ViewLogic.atStand(view, stand)
+	for _, entry in ipairs(view.players or {}) do
+		if stand and entry.stand == stand and entry.id ~= view.guesser then
+			return entry
+		end
+	end
+	return nil
+end
+
+-- News --------------------------------------------------------------------------
+
+-- Compares two views. Returns the smashes that this client has not shown yet, oldest first.
+-- live = false: we came in later, show only the result and no swing.
+function ViewLogic.news(before, view)
+	local list = {}
+	if view.smashed then
+		local sameRound = before ~= nil and before.round == view.round and before.smashed ~= nil
+		for index = (sameRound and #before.smashed or 0) + 1, #view.smashed do
+			local item = view.smashed[index]
+			table.insert(list, {
+				stand = item.stand,
+				id = item.id,
+				result = item.result,
+				by = view.guesser,
+				live = sameRound or (before ~= nil and #view.smashed == 1),
+			})
+		end
+	elseif view.tie then
+		local old = before and before.tie
+		for item, state in ipairs(view.tie.items) do
+			if state ~= "hidden" and not (old and old.items[item] == state) then
+				table.insert(list, {
+					item = item,
+					result = state,
+					by = old and old.turn or nil,
+					live = old ~= nil and old.turn ~= nil,
+				})
+			end
+		end
+	end
+	return list
+end
+
+-- The swing ----------------------------------------------------------------------
+
+-- Turns in degrees round the line from shoulder to shoulder, at `t` seconds.
+-- arm: 0 hangs down, 90 points to the front. hammer: 0 points up, -90 points to the front.
+-- inwards: the hand is beside the body, so the hammer turns to the middle for the hit.
+local REST, HIGH, HIT, BOUNCE = { 0, -30, 0 }, { 165, 35, 0 }, { 25, -68, 23 }, { 70, -5, 10 }
+local SHELF_HITS = { { 110, -62, 26 }, { 40, -64, 26 }, { 25, -92, 23 } } -- the shelf of the tie-break, top row first
+
+local function between(a, b, part)
+	part = math.max(0, math.min(1, part))
+	return a[1] + (b[1] - a[1]) * part, a[2] + (b[2] - a[2]) * part, a[3] + (b[3] - a[3]) * part
+end
+
+-- Returns arm, hammer, inwards. `result` changes nothing before the hit. row: 1 to 3 on the shelf, nil at a stand.
+function ViewLogic.swingPose(t, result, row)
+	local hit = SHELF_HITS[row] or HIT
+	if t < 0.35 then
+		local part = t / 0.35
+		return between(REST, HIGH, part * part * (3 - 2 * part))
+	elseif t < 0.7 then
+		return HIGH[1], HIGH[2], HIGH[3]
+	elseif t < ViewLogic.HIT_SECONDS then
+		local part = (t - 0.7) / 0.15
+		return between(HIGH, hit, part * part)
+	end
+	local after = t - ViewLogic.HIT_SECONDS
+	if result == "real" then
+		if after < 0.18 then
+			local part = after / 0.18
+			return between(hit, BOUNCE, part * (2 - part))
+		end
+		return between(BOUNCE, REST, (after - 0.5) / 0.6)
+	end
+	return between(hit, REST, (after - 0.6) / 0.6)
+end
+
+-- Typing ------------------------------------------------------------------------
+
+local REASONS = {
+	["too fast"] = "Wait a moment.",
+	["must have the real answer"] = "Use the real answer.",
+	["must be made up"] = "That is the real one! Make up a fake.",
+	["type again"] = "Try other words.",
+	["not text"] = "Try other words.",
+	["only plain letters"] = "Use normal letters.",
+	["empty"] = "Type an answer.",
+	["too long"] = "Make it shorter.",
+	["already answered"] = "You are ready!",
+}
+
+function ViewLogic.reasonWords(reason)
+	return REASONS[reason]
+end
+
+-- At most 80 letters. Broken text is cut to what is still good.
+function ViewLogic.limitText(text)
+	local count, badByte = utf8.len(text)
+	if not count then
+		text = string.sub(text, 1, badByte - 1)
+		count = utf8.len(text)
+	end
+	if count > ViewLogic.MAX_LETTERS then
+		text = string.sub(text, 1, utf8.offset(text, ViewLogic.MAX_LETTERS + 1) - 1)
+	end
+	return text
+end
+
+-- Should the text go to the server by itself now? In the last second, when the player stops typing,
+-- or at the very end. Only a text that the player changed: the box of the truth teller is filled in
+-- already, and if that went by itself, a player without a story would always be a liar.
+-- typing: { text, touched, typedAt, refused = the last text that was refused, waiting, sentAt }
+function ViewLogic.autoSend(view, typing, secondsLeft, now)
+	if view.phase ~= "think" or not secondsLeft or secondsLeft > 1.2 or not typing.touched then
+		return false
+	elseif secondsLeft > 0.15 and now - typing.typedAt < 0.4 then
+		return false -- still typing
+	end
+	local me = ViewLogic.player(view, view.you)
+	return view.role ~= "guesser"
+		and me ~= nil
+		and not me.answered
+		and not typing.waiting
+		and string.find(typing.text or "", "%S") ~= nil
+		and typing.text ~= typing.refused
+		and (typing.sentAt == nil or now - typing.sentAt >= 1.05) -- the server takes 1 per second
+end
+
+-- Camera ------------------------------------------------------------------------
+
+-- How far to look up, in studs, so that the people move down out of the panel.
+-- covered: part of the screen height under the panel, from the top.
+-- middle: how far below the point of the shot the people are.
+function ViewLogic.lookUp(covered, fieldOfView, distance, middle)
+	local half = math.tan(math.rad(fieldOfView / 2)) * distance
+	return math.max(0, covered * half - middle)
+end
+
+-- Screens ------------------------------------------------------------------------
+
+local PHASE_WORDS = {
+	lobby = "Waiting",
+	away = "Away",
+	question = "Read",
+	think = "Write",
+	present = "Story",
+	reveal = "Smash!",
+	score = "Points",
+	tie = "Tie!",
+	["end"] = "The end",
+}
+
+local function line(style, text, tone)
+	return { kind = "text", style = style, text = text or "", tone = tone or "text" }
+end
+
+local function button(action, text, main)
+	return { action = action, text = text, main = main == true }
+end
+
+-- The answer of a player, big. Long ones a little smaller.
+local function story(entry, mine)
+	local answer = entry.answer
+	if not answer then
+		return line("answer", mine and "You have no story." or entry.name .. " has no story.")
+	end
+	return line((utf8.len(answer) or 0) > 50 and "title" or "answer", "“" .. answer .. "”")
+end
+
+local function countReady(view)
+	return (view.ready or 0) .. " of " .. #view.players - 1
+end
+
+local HOW_TO_PLAY = {
+	key = "help",
+	focus = "closeHelp",
+	blocks = {
+		line("title", "How to play"),
+		line("body", "1.  One player has the hammer."),
+		line("body", "2.  Only one story is true."),
+		line("body", "3.  Smash the fakes, not the real one!"),
+	},
+	side = button("closeHelp", "OK", true),
+}
+
+local screens = {}
+
+function screens.lobby(view, state)
+	if state.helpOpen then
+		return { top = HOW_TO_PLAY }
+	elseif not state.messageOpen then
+		return {}
+	end
+	return { top = {
+		key = "lobby",
+		small = true,
+		blocks = { line("body", ViewLogic.lobbyMessage(view)) },
+	} }
+end
+
+function screens.away()
+	return { top = {
+		key = "away",
+		small = true,
+		focus = "join",
+		blocks = { line("title", "Are you there?") },
+		side = button("join", "I am back", true),
+	} }
+end
+
+function screens.question(view)
+	return { top = {
+		key = "question" .. view.round,
+		blocks = {
+			line("question", view.question),
+			line("body", view.role == "guesser" and "You have the hammer!" or "Get ready.", "hint"),
+		},
+	} }
+end
+
+function screens.think(view, state)
+	local me = ViewLogic.player(view, view.you)
+	if view.role == "guesser" then
+		return { top = {
+			key = "wait" .. view.round,
+			blocks = {
+				line("question", view.question),
+				line("body", "They write their stories. " .. countReady(view), "soft"),
+			},
+		} }
+	elseif me and me.answered then
+		return { top = {
+			key = "ready" .. view.round,
+			small = true,
+			blocks = {
+				line("title", "Ready! " .. countReady(view)),
+				line("body", "“" .. (me.answer or "") .. "”", "soft"),
+			},
+		} }
+	end
+	local truth = view.role == "truth"
+	local send = button("send", state.waiting and "..." or "Send", true)
+	send.off = state.timeUp == true
+	local hint = truth and "Press Send. Act like it is a fake!" or "Make up a FAKE."
+	return { top = {
+		key = "write" .. view.round,
+		focus = truth and "send" or "input", -- the box of the truth teller is filled in already
+		blocks = {
+			line("small", view.question, "soft"),
+			line("title", truth and "You tell the TRUTH." or "Real answer: " .. (view.realAnswer or "")),
+			{
+				kind = "input",
+				text = state.text or "",
+				hint = truth and "The real answer" or "Type your fake here",
+				off = state.timeUp == true,
+				button = send,
+			},
+			line("body", state.timeUp and "Time is up!" or state.message or hint, "hint"),
+		},
+	} }
+end
+
+function screens.present(view)
+	local entry = ViewLogic.player(view, view.presenter)
+	if not entry then
+		return {}
+	end
+	local mine = entry.id == view.you
+	local panel = {
+		key = "present" .. view.round .. ":" .. entry.id,
+		blocks = {
+			line("body", mine and entry.answer and "All read your story now." or entry.name, "hint"),
+			story(entry, mine),
+			line("small", view.question, "soft"),
+		},
+	}
+	if mine then
+		panel.focus = "done"
+		panel.side = button("done", "Done", true)
+	end
+	return { top = panel }
+end
+
+function screens.reveal(view, state)
+	if view.role ~= "guesser" then
+		local own = view.role == "truth" and "You tell the truth." or "You made up a fake."
+		return { top = {
+			key = "watch" .. view.round,
+			small = true,
+			blocks = { line("body", nameOf(view, view.guesser, state.names) .. " picks a treasure..."), line("small", own, "soft") },
+		} }
+	end
+	local entry = ViewLogic.atStand(view, state.chosen)
+	if not entry then
+		return {}
+	end
+	local found = 0
+	for _, item in ipairs(view.smashed or {}) do
+		found = found + (item.result == "fake" and 1 or 0)
+	end
+	local many = #ViewLogic.choices(view) > 1
+	local previous, next = button("previous", "<"), button("next", ">")
+	previous.off, next.off = not many, not many
+	local buttons = { previous, button("smash", "Smash", true), next }
+	if found > 0 then -- stopping with nothing is only a mistake
+		local stop = button("stop", "Stop: keep " .. pointsText(found))
+		stop.apart = true
+		table.insert(buttons, stop)
+	end
+	return {
+		top = {
+			key = "choose" .. view.round,
+			blocks = {
+				line("body", entry.name, "hint"),
+				story(entry),
+				line("small", view.question, "soft"),
+			},
+		},
+		dock = {
+			key = "dock" .. view.round .. ":" .. #buttons,
+			focus = "smash",
+			buttons = buttons,
+		},
+	}
+end
+
+local ENDINGS = {
+	stopped = function(view, names)
+		return view.guesser == view.you and "You stop." or nameOf(view, view.guesser, names) .. " stops."
+	end,
+	real_early = "Oh no! That was real.",
+	real_last = "All fakes found!",
+	guesser_left = "The inspector left. No points.",
+	truth_left = "A player left. We play this turn again.",
+}
+
+function screens.score(view, state)
+	local ending = ENDINGS[view.ending] or ""
+	local rows = {}
+	for _, entry in ipairs(view.players) do
+		table.insert(rows, {
+			name = entry.name,
+			mark = entry.id == view.guesser and "hammer" or entry.revealed,
+			plus = entry.points and "+" .. entry.points or "",
+			total = tostring(entry.total),
+			you = entry.id == view.you,
+		})
+	end
+	local blocks = {
+		line("title", type(ending) == "function" and ending(view, state.names) or ending),
+		line("body", "Real answer: " .. (view.realAnswer or ""), "hint"),
+		{ kind = "rows", rows = rows },
+	}
+	if #rows <= 8 then -- with more there is no room for it on a phone
+		local more = (view.roundsLeft or 0) > 0
+		table.insert(blocks, line("small", more and "Next: round " .. view.round + 1 or "That was the last round.", "soft"))
+	end
+	-- the number of rows: the list is made again when somebody leaves
+	return { top = { key = "score" .. view.round .. ":" .. #rows, blocks = blocks } }
+end
+
+function screens.tie(view, state)
+	local mine = view.tie.turn == view.you
+	if not mine then
+		return { top = {
+			key = "tieWatch",
+			small = true,
+			blocks = { line("title", "It is a tie!"), line("body", nameOf(view, view.tie.turn, state.names) .. " picks...", "soft") },
+		} }
+	end
+	local items = {}
+	for item, state in ipairs(view.tie.items) do
+		items[item] = { number = item, off = state ~= "hidden" }
+	end
+	return {
+		top = { key = "tie", small = true, blocks = { line("title", "Find the real one!") } },
+		pad = { key = "pad", items = items },
+	}
+end
+
+screens["end"] = function(view, state)
+	local mine, names, won = false, {}, {}
+	for _, id in ipairs(view.winners or {}) do
+		won[id] = true
+		mine = mine or id == view.you
+		table.insert(names, nameOf(view, id, state.names))
+	end
+	local words
+	if #names == 0 then
+		words = "The match is over."
+	elseif #names == 1 then
+		words = mine and "You win!" or names[1] .. " wins!"
+	else
+		words = table.concat(names, ", ", 1, #names - 1) .. " and " .. names[#names] .. " win!"
+	end
+	local order = {}
+	for index, entry in ipairs(view.players) do
+		order[index] = { entry = entry, index = index }
+	end
+	table.sort(order, function(a, b)
+		if a.entry.total ~= b.entry.total then
+			return a.entry.total > b.entry.total
+		elseif won[a.entry.id] ~= won[b.entry.id] then
+			return won[a.entry.id] == true -- the winner of the tie-break
+		end
+		return a.index < b.index
+	end)
+	local rows, place = {}, 0
+	for index, item in ipairs(order) do
+		local above = order[index - 1]
+		if not above or item.entry.total ~= above.entry.total or won[item.entry.id] ~= won[above.entry.id] then
+			place = index
+		end
+		rows[index] = {
+			name = place .. ".  " .. item.entry.name,
+			plus = "",
+			total = tostring(item.entry.total),
+			you = item.entry.id == view.you,
+		}
+	end
+	local blocks = { line("title", words) }
+	if view.endReason == "not_enough_players" then
+		table.insert(blocks, line("body", "Some players went away. We need 4 to play.", "soft"))
+	end
+	table.insert(blocks, { kind = "rows", rows = rows })
+	if #rows <= 8 then
+		table.insert(blocks, line("small", "Next match soon.", "soft"))
+	end
+	return { top = { key = "end:" .. #rows, blocks = blocks } }
+end
+
+function ViewLogic.lobbyMessage(view)
+	if view.matchRunning then
+		return "A match is on. You are next."
+	elseif view.testPlayers then
+		return "Test players join you."
+	elseif view.secondsLeft or (view.waiting or 0) >= (view.needed or 4) then
+		return "The match starts soon."
+	end
+	return "We need " .. (view.needed or 4) .. " players."
+end
+
+-- The pill at the top. secondsLeft: a whole number or nil.
+function ViewLogic.pill(view, secondsLeft, swinging)
+	local phase = view.phase
+	local word = PHASE_WORDS[phase] or ""
+	if swinging then
+		return { word = swinging == "tie" and "Tie!" or "Smash!", hint = false }
+	elseif phase == "lobby" then
+		if secondsLeft and not view.matchRunning then
+			return { word = "Start in", clock = tostring(secondsLeft), hint = false }
+		end
+		return { word = word .. " " .. (view.waiting or 0) .. " of " .. (view.needed or 4), hint = false }
+	end
+	local me = view.players and ViewLogic.player(view, view.you)
+	return {
+		word = word,
+		clock = secondsLeft and tostring(secondsLeft) or nil,
+		points = me and pointsText(me.total) or nil,
+		hint = secondsLeft ~= nil and secondsLeft <= ViewLogic.HINT_SECONDS and phase ~= "score",
+	}
+end
+
+-- Which camera shot belongs to this view.
+function ViewLogic.shot(view, state)
+	local phase = view.phase
+	if phase == "tie" then
+		return { kind = "tie" }
+	elseif not ViewLogic.inMatch(phase) then
+		return { kind = "free" }
+	elseif phase == "present" then
+		local entry = ViewLogic.player(view, view.presenter)
+		if entry and entry.stand then
+			return { kind = "stand", stand = entry.stand }
+		end
+	elseif phase == "reveal" and view.role == "guesser" and ViewLogic.atStand(view, state.chosen) then
+		return { kind = "stand", stand = state.chosen }
+	end
+	return { kind = "overview" }
+end
+
+-- state: { chosen, text, message, waiting, timeUp, names, helpOpen, messageOpen }
+-- Returns { top, dock, pad, shot, chat, freeToMove, helpButton }. top, dock and pad are nil when there is nothing to show.
+function ViewLogic.screen(view, state)
+	local make = screens[view.phase]
+	local screen = make and make(view, state) or {}
+	screen.shot = ViewLogic.shot(view, state)
+	-- In a round a teller could type the answer there. And the chat window lies over our panels, top left.
+	screen.chat = not ViewLogic.inRound(view.phase) and not screen.top and not screen.pad
+	screen.freeToMove = not ViewLogic.inMatch(view.phase)
+	screen.helpButton = view.phase == "lobby" and not state.helpOpen
+	return screen
+end
+
+-- The word after a hit. All players see it.
+function ViewLogic.hitWords(result, inTie)
+	if result == "real" then
+		return "REAL!"
+	end
+	return inTie and "FAKE!" or "FAKE! +1"
+end
+
+-- Labels over the heads. Nothing here says who is real, or who was ready first.
+-- phone: no names in the score there, because they would cover the signs. The panel has the names.
+function ViewLogic.labels(view, phone)
+	local list = {}
+	if ViewLogic.inMatch(view.phase) and not (phone and view.phase == "score") then
+		for _, entry in ipairs(view.players) do
+			table.insert(list, { id = entry.id, name = entry.name })
+		end
+	end
+	return list
+end
+
+return ViewLogic
+]]></string>
+          </Properties>
+        </Item>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="TextChatService" referent="29">
+    <Properties>
+      <string name="Name">TextChatService</string>
+      <token name="ChatVersion">1</token>
+    </Properties>
+  </Item>
+  <Item class="Workspace" referent="30">
     <Properties>
       <string name="Name">Workspace</string>
       <bool name="FilteringEnabled">true</bool>
       <bool name="NeedsPivotMigration">false</bool>
+      <bool name="StreamingEnabled">false</bool>
     </Properties>
-    <Item class="Part" referent="11">
+    <Item class="Part" referent="31">
       <Properties>
         <string name="Name">Baseplate</string>
         <bool name="Anchored">true</bool>
-        <Color3uint8 name="Color3uint8">6052961</Color3uint8>
+        <Color3uint8 name="Color3uint8">858657</Color3uint8>
         <bool name="Locked">true</bool>
-        <token name="Material">256</token>
+        <token name="Material">800</token>
         <Vector3 name="Position">
           <X>0</X>
-          <Y>-8</Y>
+          <Y>-8.5</Y>
           <Z>0</Z>
         </Vector3>
         <Vector3 name="size">
-          <X>512</X>
+          <X>256</X>
           <Y>16</Y>
-          <Z>512</Z>
+          <Z>256</Z>
         </Vector3>
       </Properties>
     </Item>
-    <Item class="SpawnLocation" referent="12">
+    <Item class="SpawnLocation" referent="32">
       <Properties>
         <string name="Name">SpawnLocation</string>
         <bool name="Anchored">true</bool>
+        <bool name="CanCollide">false</bool>
+        <int name="Duration">0</int>
         <bool name="Neutral">true</bool>
         <Vector3 name="Position">
-          <X>0</X>
-          <Y>0.5</Y>
-          <Z>0</Z>
+          <X>-8</X>
+          <Y>-0.5</Y>
+          <Z>14</Z>
         </Vector3>
         <Vector3 name="size">
-          <X>12</X>
+          <X>6</X>
           <Y>1</Y>
-          <Z>12</Z>
+          <Z>6</Z>
         </Vector3>
+        <float name="Transparency">1</float>
       </Properties>
     </Item>
   </Item>

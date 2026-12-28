@@ -10,12 +10,17 @@ Match.SECONDS = {
 	present = 15, -- for each teller
 	silent = 3, -- instead of present, for a teller without an answer
 	reveal = 30, -- for each choice of the guesser
-	score = 8,
+	score = 10, -- the last swing of the hammer takes 2.5 of them
 	tie = 12, -- for each pick
 }
 -- Extra time for answers that were sent on time but are still in the text filter.
 -- Players see 0 seconds left during it.
 Match.GRACE_SECONDS = 2
+-- New answers are still taken in the first part of it, so typing can go on until 0.
+Match.LATE_SECONDS = 1
+-- One blow of the hammer on the screens. No other smash, stop or pick in that time,
+-- or the devices of the others would run behind.
+Match.SWING_SECONDS = 2.5
 Match.MAX_ANSWER_LENGTH = 80
 Match.MISSED_LIMIT = 2 -- turns missed in a row before a player counts as away
 
@@ -187,6 +192,13 @@ function Match.newQuestionPool(questions, random)
 	end
 end
 
+-- The same form for every story: a capital at the start, and no full stop, comma or ! at the end.
+-- The real answer is filled in tidily and most made-up ones are typed in a hurry: that would show.
+local function sameForm(text)
+	text = string.gsub(text, "[%.,!%s]+$", "")
+	return (string.gsub(text, "^%l", string.upper))
+end
+
 -- Phases -------------------------------------------------------------------
 
 local function enter(match, phase, seconds)
@@ -220,6 +232,11 @@ local function startRound(match)
 	match.presenter = nil
 	match.roundPoints = nil
 	match.ending = nil
+	match.smashed = {} -- oldest first
+	match.stands = {} -- stays the same in this round, also when somebody leaves
+	for index, id in ipairs(match.round.tellers) do
+		match.stands[id] = match.standOrder and match.standOrder[index] or index
+	end
 	enter(match, "question")
 end
 
@@ -291,8 +308,21 @@ local function cancelRound(match, ending)
 	enter(match, "score")
 end
 
+local function startSwing(match)
+	match.swingUntil = match.clock() + Match.SWING_SECONDS
+end
+
+-- Seconds until the hammer is down again, 0 when nobody swings it.
+function Match.swingLeft(match)
+	return math.max(0, match.swingUntil - match.clock())
+end
+
 local function pickTieItem(match, by, item)
 	local result, reason = match.rules.revealTie(match.tie, by, item)
+	if result then
+		match.tiePicker, match.tiePicked = by, item
+		startSwing(match)
+	end
 	if result == "win" then
 		finish(match, { by }, "finished")
 	elseif result then
@@ -339,7 +369,8 @@ local onTimeUp = {
 -- Public ---------------------------------------------------------------------
 
 -- options: rules, clock() in seconds, random(n) from 1 to n, players (ids),
--- nextQuestion() from Match.newQuestionPool
+-- nextQuestion() from Match.newQuestionPool, standOrder (which stands to use first; default 1, 2, 3...),
+-- first (only for the test in Studio: this player guesses first)
 function Match.new(options)
 	local turns = options.rules.turnsPerPlayer(#options.players)
 	local match = {
@@ -348,17 +379,25 @@ function Match.new(options)
 		random = options.random,
 		players = shuffled(options.players, options.random),
 		nextQuestion = options.nextQuestion,
+		standOrder = options.standOrder,
 		roundNumber = 0,
 		totals = {},
 		queue = {}, -- who guesses in the next rounds
 		missed = {}, -- [id] = turns missed in a row
+		swingUntil = -math.huge, -- see Match.swingLeft
+		tiePicker = nil, -- who picked last in the tie-break
+		tiePicked = nil, -- and which item
 		version = 0, -- goes up with each change, so the server knows when to send
 	}
 	for _, id in ipairs(match.players) do
 		match.totals[id] = 0
 	end
+	local order = { table.unpack(match.players) }
+	if options.first and removeFrom(order, options.first) then
+		table.insert(order, 1, options.first)
+	end
 	for _ = 1, turns do
-		for _, id in ipairs(match.players) do
+		for _, id in ipairs(order) do
 			table.insert(match.queue, id)
 		end
 	end
@@ -402,12 +441,12 @@ local function checkText(match, by, text)
 end
 
 -- First step, with the text as it was typed. Returns true, or nil and a reason.
--- No grace time here: that is only for the filter.
+-- The rest of the grace time is only for the filter.
 function Match.checkAnswer(match, by, text)
 	local ok, reason = checkTurn(match, by)
 	if not ok then
 		return nil, reason
-	elseif match.clock() >= match.deadline - Match.GRACE_SECONDS then
+	elseif match.clock() >= match.deadline - Match.GRACE_SECONDS + Match.LATE_SECONDS then
 		return nil, "not now"
 	end
 	didSomething(match, by) -- a refused text is a try too
@@ -422,7 +461,7 @@ function Match.submitAnswer(match, by, text)
 	elseif not checkText(match, by, text) then
 		return nil, "type again" -- the filter took out too much
 	end
-	match.answers[by] = Match.cleanText(text)
+	match.answers[by] = sameForm(Match.cleanText(text))
 	match.version = match.version + 1
 	startPresentingWhenAllAnswered(match)
 	return true
@@ -447,12 +486,18 @@ end
 
 function Match.reveal(match, by, target)
 	Match.step(match)
-	if match.phase ~= "reveal" then
+	if match.phase ~= "reveal" or Match.swingLeft(match) > 0 then
 		return nil, "not now"
 	end
 	local result, reason = match.rules.reveal(match.round, by, target)
 	if result then
 		didSomething(match, by)
+		startSwing(match)
+		table.insert(match.smashed, {
+			id = target,
+			stand = match.stands[target],
+			result = result == "fake" and "fake" or "real",
+		})
 	end
 	if result == "fake" then
 		enter(match, "reveal")
@@ -464,7 +509,7 @@ end
 
 function Match.stop(match, by)
 	Match.step(match)
-	if match.phase ~= "reveal" then
+	if match.phase ~= "reveal" or Match.swingLeft(match) > 0 then
 		return nil, "not now"
 	end
 	local result, reason = match.rules.stop(match.round, by)
@@ -477,7 +522,7 @@ end
 
 function Match.pickTie(match, by, item)
 	Match.step(match)
-	if match.phase ~= "tie" then
+	if match.phase ~= "tie" or Match.swingLeft(match) > 0 then
 		return nil, "not now"
 	end
 	local result, reason = pickTieItem(match, by, item)
@@ -546,6 +591,22 @@ function Match.leave(match, id)
 	return true
 end
 
+-- The items of the tie-break. The real one is only told when a player found it.
+local function tieView(match, withTurn)
+	local tie = match.tie
+	local view = { tied = {}, items = {} }
+	if withTurn then
+		view.turn = tie.tied[tie.turn]
+	end
+	for index, id in ipairs(tie.tied) do
+		view.tied[index] = id
+	end
+	for item = 1, match.rules.TIE_ITEMS do
+		view.items[item] = not tie.revealed[item] and "hidden" or item == tie.real and "real" or "fake"
+	end
+	return view
+end
+
 -- Everything one player may know, as a fresh table. Lists only, no tables with
 -- ids as keys, because remotes break those.
 function Match.viewFor(match, viewer)
@@ -565,10 +626,16 @@ function Match.viewFor(match, viewer)
 		view.secondsLeft = math.max(0, left)
 	end
 
+	local ready = match.answers[viewer] and 1 or 0
 	for _, id in ipairs(match.players) do
-		local entry = { id = id, total = match.totals[id] }
+		local entry = { id = id, total = match.totals[id], stand = match.stands[id] }
 		if inRound then
-			entry.answered = match.answers[id] ~= nil
+			if phase ~= "think" or id == viewer then
+				-- Who is ready first is a hint: the truth teller has nothing to invent.
+				entry.answered = match.answers[id] ~= nil
+			elseif match.answers[id] then
+				ready = ready + 1
+			end
 			-- presented without an answer: that player typed nothing, liar or not
 			entry.presented = match.presented[id] == true
 			if id == viewer or entry.presented then
@@ -586,24 +653,24 @@ function Match.viewFor(match, viewer)
 
 	if inRound then
 		view.roundsLeft = #match.queue
+		view.ready = phase == "think" and ready or nil -- how many have answered, without names
 		view.guesser = round.guesser
 		view.presenter = match.presenter
 		view.question = match.question.question
 		view.role = viewer == round.guesser and "guesser" or viewer == round.real and "truth" or "liar"
 		view.ending = match.ending
+		view.smashed = {}
+		for index, smash in ipairs(match.smashed) do
+			view.smashed[index] = { id = smash.id, stand = smash.stand, result = smash.result }
+		end
 		if roundOver or (phase ~= "question" and viewer ~= round.guesser) then
 			view.realAnswer = match.question.answer
 		end
 	elseif phase == "tie" then
-		view.tie = { turn = match.tie.tied[match.tie.turn], tied = {}, items = {} }
-		for index, id in ipairs(match.tie.tied) do
-			view.tie.tied[index] = id
-		end
-		for item = 1, match.rules.TIE_ITEMS do
-			view.tie.items[item] = match.tie.revealed[item] and "fake" or "hidden"
-		end
+		view.tie = tieView(match, true)
 	else
 		view.endReason = match.endReason
+		view.tie = match.tie and tieView(match, false) or nil
 		view.winners = {}
 		for index, id in ipairs(match.winners) do
 			view.winners[index] = id

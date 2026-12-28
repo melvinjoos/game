@@ -33,6 +33,12 @@ Do not edit the cloud chat's files. It is still changing them. Write what you fi
 8. Save the finished museum as `Museum.rbxm`, and give the owner that file and pictures of it.
 
 ## Playing the game
-`Place1.rbxlx` here has only the rules inside for now, so there is nothing to see or play yet. The playable version is
-being made. Do not make a second one. When it is on GitHub, open it in Studio, press Play and write down every red line in
-the Output window.
+`Place1.rbxlx` is now playable: open it in Studio and press Play. Alone, five test players join (only in Studio).
+It has a simple museum made of parts, screens, the hammer and full matches. `PLAYTEST.md` says how everything should work.
+It was tested outside Roblox only, never in Studio. Please:
+1. Press Play and write down every red or orange line of the Output window, word for word.
+2. Play one whole match. Check: typing and Send, the arrows and Smash, Stop, the hammer in the hand, the light, the sounds,
+   and that no Roblox window lies over the screens.
+3. Try the phone view too (Test tab, Device).
+4. Write it in `STUDIO_NOTES.md` with pictures. Do not repair the scripts in Studio: the cloud chat repairs them in `src/`,
+   or the repairs get lost at the next build.

@@ -4,22 +4,42 @@
     "$className": "DataModel",
     "ReplicatedStorage": { "Shared": { "$path": "src/shared" } },
     "ServerScriptService": { "Server": { "$path": "src/server" } },
-    "ServerStorage": { "Questions": { "$path": "src/serverstorage/Questions.lua" } },
+    "ServerStorage": {
+      "Questions": { "$path": "src/serverstorage/Questions.lua" },
+      "BotAnswers": { "$path": "src/serverstorage/BotAnswers.lua" }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": { "Client": { "$path": "src/client" } }
+    },
+    "StarterGui": {
+      "$properties": { "ScreenOrientation": "LandscapeSensor" }
+    },
+    "TextChatService": {
+      "$properties": { "ChatVersion": "TextChatService" }
+    },
     "Workspace": {
-      "$properties": { "FilteringEnabled": true },
+      "$properties": { "FilteringEnabled": true, "StreamingEnabled": false },
       "Baseplate": {
         "$className": "Part",
         "$properties": {
           "Anchored": true, "Locked": true,
-          "Size": [512, 16, 512], "Position": [0, -8, 0],
-          "Color": [0.36, 0.36, 0.38], "Material": "Plastic"
+          "Size": [256, 16, 256], "Position": [0, -8.5, 0],
+          "Color": [0.05, 0.1, 0.13], "Material": "Slate"
         }
       },
       "SpawnLocation": {
         "$className": "SpawnLocation",
-        "$properties": { "Anchored": true, "Size": [12, 1, 12], "Position": [0, 0.5, 0], "Neutral": true }
+        "$properties": {
+          "Anchored": true, "CanCollide": false, "Transparency": 1,
+          "Size": [6, 1, 6], "Position": [-8, -0.5, 14], "Neutral": true, "Duration": 0
+        }
       }
     },
-    "Lighting": { "$properties": { "ClockTime": 14, "Brightness": 2, "GlobalShadows": true } }
+    "Lighting": {
+      "$properties": {
+        "ClockTime": 0, "Brightness": 1.5, "GlobalShadows": true,
+        "Ambient": [0.2, 0.25, 0.33], "OutdoorAmbient": [0.16, 0.22, 0.32]
+      }
+    }
   }
 }

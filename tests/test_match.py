@@ -8,6 +8,8 @@ ROOT = Path(__file__).parent.parent
 lua = LuaRuntime(unpack_returned_tuples=True)
 R = lua.execute((ROOT / "src/shared/RoundRules.lua").read_text(encoding="utf-8"))
 M = lua.execute((ROOT / "src/shared/Match.lua").read_text(encoding="utf-8"))
+LAYOUT = lua.execute((ROOT / "src/shared/Layout.lua").read_text(encoding="utf-8"))
+STAND_ORDER = list(LAYOUT.STAND_ORDER.values())
 checks = 0
 
 def same(got, want, what):
@@ -38,14 +40,16 @@ def pool(rng, items):
     return M.newQuestionPool(items, lambda c: rng.randint(1, int(c)))
 
 class Game:
-    def __init__(self, n, seed=1):
+    def __init__(self, n, seed=1, first=None):
         self.now = 100.0
         self.rng = pyrandom.Random(seed)
         self.ids = [1000 + 7 * i for i in range(n)]
         self.m = M.new(lua.table_from(dict(
             rules=R, clock=lambda: self.now, random=lambda c: self.rng.randint(1, int(c)),
-            players=lua.table_from(self.ids), nextQuestion=pool(self.rng, questions()))))
+            players=lua.table_from(self.ids), nextQuestion=pool(self.rng, questions()),
+            standOrder=LAYOUT.STAND_ORDER, first=self.ids[first] if first is not None else None)))
         self.texts = {}
+        self.stands = {}  # [round number] = the stands at its start
         self.check()
 
     phase = property(lambda s: s.m.phase)
@@ -64,6 +68,8 @@ class Game:
         self.check()
 
     def do(self, name, *args):
+        if name in ("reveal", "stop", "pickTie"):  # a player waits until the hammer is down
+            self.now += M.swingLeft(self.m)
         result = getattr(M, name)(self.m, *args)
         self.check()
         if isinstance(result, tuple) and result[0] is not None:
@@ -99,10 +105,22 @@ class Game:
             assert (v["phase"], v["you"]) == (self.phase, who)
             assert [p["id"] for p in v["players"]] == self.here
             assert v.get("secondsLeft", 0) >= 0
+            stands = {p["id"]: p.get("stand") for p in v["players"]}
+            first_seen = self.stands.setdefault(v["round"], stands)
+            assert stands == {i: first_seen[i] for i in stands}, "a stand never changes in a round"
+            used = [s for s in first_seen.values() if s]
+            assert sorted(used) == sorted(STAND_ORDER[:len(used)]) and len(used) == len(first_seen) - 1
             if self.phase in ("tie", "end"):
                 assert not {"role", "realAnswer", "question", "guesser"} & set(v)
                 assert SECRET not in str(v)
-                assert "'real'" not in str(v) and "'truth'" not in str(v)
+                assert "'truth'" not in str(v)
+                assert ("tie" in v) == bool(m.tie)
+                if m.tie:
+                    items = v["tie"]["items"]
+                    assert [i != "hidden" for i in items] == [bool(m.tie.revealed[i]) for i in range(1, 10)]
+                    assert items.count("real") == bool(m.tie.revealed[m.tie.real])
+                    assert "real" not in items or (self.phase == "end" and items.index("real") + 1 == m.tie.real)
+                    assert ("turn" in v["tie"]) == (self.phase == "tie")
                 checks += 1
                 continue
             over = self.phase == "score"
@@ -113,16 +131,26 @@ class Game:
             if who != self.guesser:
                 assert ("realAnswer" in v) == (self.phase != "question")
             for p in v["players"]:
+                assert ("stand" in p) == (p["id"] != self.guesser)
                 # only yourself: nobody else's role or unshown answer
                 shown = m.presented[p["id"]]
+                if self.phase == "think":
+                    assert ("answered" in p) == (p["id"] == who), "who is ready first is a hint"
                 if p["id"] != who and not shown:
                     assert "answer" not in p, "answer shown too soon"
                 if not over:
                     assert p.get("revealed") != "real", "truth teller leaked"
                     assert ("revealed" in p) == bool(m.round.revealed[p["id"]])
+            assert ("ready" in v) == (self.phase == "think")
+            if "ready" in v:
+                assert v["ready"] == sum(bool(m.answers[i]) for i in self.here)
+            assert [(s["id"], s["result"]) for s in v["smashed"] if s["result"] == "real"] == \
+                ([(self.real, "real")] if over and m.round.revealed[self.real] else [])
+            assert {s["id"] for s in v["smashed"]} == set(m.round.revealed.keys())
+            assert all(set(s) == {"id", "stand", "result"} and s["stand"] == self.stands[v["round"]].get(s["id"], s["stand"]) for s in v["smashed"])
             if not over:
                 known = {"phase", "you", "round", "players", "secondsLeft", "roundsLeft",
-                         "guesser", "presenter", "question", "role", "realAnswer"}
+                         "guesser", "presenter", "question", "role", "realAnswer", "smashed", "ready"}
                 assert set(v) <= known, f"new field, is it secret? {set(v) - known}"
             checks += 1
         # Swap the truth teller: nothing may change for the guesser and the uninvolved liars.
@@ -193,6 +221,15 @@ for n in range(4, 11):
         same(ties > 0, sum(t == best for t in totals.values()) > 1, "tie-break only with a tie")
         refused(g.do("reveal", g.ids[0], g.ids[1]), "not now", "nothing after the end")
 
+# The test in Studio: a chosen player guesses first
+for seed in range(10):
+    g = Game(6, seed, first=seed % 6)
+    same(g.guesser, g.ids[seed % 6], "guesses first")
+    same(sorted([g.guesser, *g.m.queue.values()]), sorted(g.ids), "everybody still guesses once")
+g = Game(4)
+g.to("score")
+same(round(g.view(g.guesser)["secondsLeft"]), 10, "10 seconds for the points")
+
 # A match in which nobody ever does anything also ends
 for n in range(4, 11):
     g = Game(n).to("end")
@@ -209,7 +246,9 @@ same(g.do("checkAnswer", g.real, g.text(g.real)), True, "sent just in time")
 g.wait(0.6)
 same(g.phase, "think", "a little extra for the text filter")
 same(g.view(g.real)["secondsLeft"], 0, "but the clock says 0")
-refused(g.do("checkAnswer", g.liars[0], "new"), "not now", "no new answers in the extra time")
+same(g.do("checkAnswer", g.liars[0], "new"), True, "typed until 0 and on its way: still good")
+g.wait(0.6)
+refused(g.do("checkAnswer", g.liars[0], "new"), "not now", "no new answers in the last second of the extra time")
 same(g.do("submitAnswer", g.liars[0], "was in the filter"), True, "the filter may use the extra time")
 g.now += 2  # the time is up, step was not called yet
 refused(g.answer(g.real), "not now", "late answer")
@@ -220,7 +259,7 @@ g = Game(4).to("present")
 same(round(g.view(g.guesser)["secondsLeft"]), 3, "short turn without an answer")
 g.to("reveal")
 rows = [p for p in g.view(g.guesser)["players"] if p["id"] != g.guesser]
-same(len({str({k: v for k, v in p.items() if k != "id"}) for p in rows}), 1, "no answer gives nothing away")
+same(len({str({k: v for k, v in p.items() if k not in ("id", "stand")}) for p in rows}), 1, "no answer gives nothing away")
 g.do("reveal", g.guesser, g.liars[0])
 g.now = g.m.deadline
 refused(g.do("reveal", g.guesser, g.liars[1]), "not now", "late reveal")
@@ -320,6 +359,28 @@ view = M.viewFor(g.m, liar)
 view.players[1].total = 999
 same(g.view(liar)["players"][0]["total"] == 999, False, "a view is a copy")
 
+# Capitals and full stops do not show who only had to press Send
+for typed, stored in [("snow", "Snow"), ("snow.", "Snow"), ("Snow!!", "Snow"), ("snow ...", "Snow"), ("a.b", "A.b"), ("7 cats", "7 cats"),
+                      ("\u00e9clair.", "\u00e9clair"), ("why?", "Why?")]:
+    g = Game(5).to("think")
+    g.m.question.answer = typed
+    same(g.do("submitAnswer", g.real, typed), True, "truth")
+    same(g.m.answers[g.real], stored, f"truth {typed!r}")
+    g.m.question.answer = "x"
+    same(g.do("submitAnswer", g.liars[0], typed), True, "liar")
+    same(g.m.answers[g.liars[0]], stored, f"liar {typed!r}")
+
+# One blow at a time: nothing for the time of a swing, also with a changed client
+g = Game(6).to("reveal")
+same(M.reveal(g.m, g.guesser, g.liars[0])[0], "fake", "first smash")
+for later in (0, 1, 1.4):
+    g.now += later
+    refused(M.reveal(g.m, g.guesser, g.liars[1]), "not now", "a second smash in the swing")
+    refused(M.stop(g.m, g.guesser), "not now", "stop in the swing")
+g.now += 0.11
+same(M.reveal(g.m, g.guesser, g.liars[1])[0], "fake", "after 2.5 seconds")
+same(len(list(g.m.smashed.values())), 2, "two smashes")
+
 g = Game(5).to("think")
 g.m.question.answer = "The big-eyed koala"
 refused(g.do("checkAnswer", g.liars[0], "a BIG eyed  Koala?"), "must be made up", "case, dashes and articles do not matter")
@@ -405,7 +466,9 @@ for phase in ROUND_PHASES:
 g = Game(6).to("reveal")
 found = g.liars[0]
 g.do("reveal", g.guesser, found)
+stand = g.view(g.guesser)["smashed"][0]["stand"]
 g.do("leave", found)
+same(g.view(g.guesser)["smashed"], [{"id": found, "stand": stand, "result": "fake"}], "a smashed stand stays after leaving")
 for t in g.liars:
     if t != found:
         same(g.do("reveal", g.guesser, t), "fake", "others")
@@ -457,6 +520,13 @@ def tie_game(tied):
 def turn(g):
     return g.m.tie.tied[g.m.tie.turn]
 
+def tie_left():
+    """A tie-break in which everybody but the first player leaves."""
+    g = tie_game(3)
+    for who in [i for i in g.here if i != 1000]:
+        g.do("leave", who)
+    return g.m
+
 g = tie_game(3)
 fakes = [i for i in range(1, 10) if i != g.m.tie.real]
 first = turn(g)
@@ -468,6 +538,7 @@ same(g.do("pickTie", first, fakes[0]), "fake", "fake item")
 refused(g.do("pickTie", first, fakes[1]), "not your turn", "one pick each")
 refused(g.do("pickTie", turn(g), fakes[0]), "already revealed", "item twice")
 second, third = turn(g), g.m.tie.tied[3]
+g.do("pickTie", second, 0)  # not an item; waits until the hammer is down
 g.do("leave", idle)
 same((g.phase, turn(g)), ("tie", second), "somebody else leaves the tie-break")
 g.do("leave", first)
@@ -476,6 +547,7 @@ g.do("leave", second)
 same((g.phase, list(g.m.winners.values())), ("end", [third]), "last one left wins")
 g.do("leave", third)
 same(g.phase, "end", "everybody left")
+same("real" in py(M.viewFor(tie_left(), 1000))["tie"]["items"], False, "the others left: the real item is not told")
 
 g = tie_game(3)
 g.do("pickTie", turn(g), fakes[0] if g.m.tie.real != fakes[0] else fakes[1])
@@ -485,6 +557,7 @@ g.do("leave", last)
 same(turn(g), first, "turn goes round when the last one leaves")
 same(g.do("pickTie", first, g.m.tie.real), "win", "wins")
 same(g.view(first)["winners"], [first], "winner of the tie")
+same(g.view(first)["tie"]["items"][g.m.tie.real - 1], "real", "the found item is shown")
 
 # Everybody leaves at random moments ----------------------------------------------
 for n in range(4, 11):
@@ -508,7 +581,7 @@ print(f"match: {checks} checks, all good")
 # The server script against a fake Roblox -------------------------------------------
 # This does not replace a test in Studio.
 fake = lua.execute(r'''
-local rules, matchModule, source, questionList = ...
+local rules, matchModule, layout, source, questionList = ...
 local F = { now = 0, sent = {}, waitingFilters = {}, filterMode = "ok", warnings = 0 }
 
 local function signal()
@@ -527,7 +600,7 @@ end
 
 local players = { PlayerAdded = signal(), PlayerRemoving = signal(), list = {} }
 function players:GetPlayers() return { table.unpack(self.list) } end
-local storage = { Shared = { RoundRules = rules, Match = matchModule } }
+local storage = { Shared = { RoundRules = rules, Match = matchModule, Layout = layout } }
 local text = {}
 function text:FilterStringAsync(value, userId, context)
 	assert(type(value) == "string" and type(userId) == "number" and context == "PublicChat")
@@ -540,7 +613,9 @@ function text:FilterStringAsync(value, userId, context)
 	end }
 end
 local services = { Players = players, ReplicatedStorage = storage, TextService = text,
-	ServerStorage = { Questions = questionList } }
+	RunService = { IsStudio = function() return false end },
+	-- a real server may not even look at the test players
+	ServerStorage = setmetatable({ Questions = questionList }, { __index = function(_, key) error(key) end }) }
 
 F.asked = {}
 local realNew = matchModule.new
@@ -557,7 +632,19 @@ storage.Shared.Match = countingMatch
 
 local remotes = {}
 F.remotes = remotes
+F.scenes = {}
+local stage = { start = function() end, step = function() end }
+function stage.begin(_, bots) assert(#bots == 0) end
+function stage.finish() F.scenes = {} end
+function stage.show(scene) -- also when the museum breaks, the match goes on
+	for key in pairs(scene) do assert(key ~= "real" and key ~= "round") end
+	table.insert(F.scenes, scene.phase)
+	error("museum broken")
+end
+local siblings = setmetatable({ Stage = stage, ChatGuard = { start = function(f) F.isInRound = f end } },
+	{ __index = function(_, key) error(key) end })
 local env = setmetatable({
+	script = { Parent = siblings },
 	game = { GetService = function(_, name) return assert(services[name], name) end },
 	require = function(module) return module end,
 	os = { clock = function() return F.now end },
@@ -587,7 +674,7 @@ function F.tick(seconds)
 	assert(ok, problem)
 end
 function F.join(id)
-	local player = { UserId = id, Parent = players }
+	local player = { UserId = id, DisplayName = "Name " .. id, Parent = players }
 	table.insert(players.list, player)
 	players.PlayerAdded:Fire(player)
 	return player
@@ -607,7 +694,7 @@ function F.finishFilters()
 	end
 end
 return F
-''', R, M, (ROOT / "src/server/MatchServer.server.lua").read_text(encoding="utf-8"), questions())
+''', R, M, LAYOUT, (ROOT / "src/server/MatchServer.server.lua").read_text(encoding="utf-8"), questions())
 
 def last(player, remote="State"):
     found = None
@@ -634,6 +721,9 @@ same("secondsLeft" in last(people[44]), True, "countdown")
 fake.tick(11)
 v = last(people[11])
 same((v["phase"], len(v["players"])), ("question", 5), "match started")
+same(sorted(p["name"] for p in v["players"]), [f"Name {i}" for i in (11, 22, 33, 44, 55)], "names")
+same("bot" in str(v) or "testPlayers" in str([py(s_args(s)) for s in fake.sent.values()]), False, "no test players on a real server")
+same([fake.isInRound(i) for i in (11, 66, -1000001)], [True, False, False], "chat closed in a round")
 late = fake.join(66)
 same((last(late)["phase"], last(late)["matchRunning"]), ("lobby", True), "late player waits")
 fake.tick(7)
@@ -693,6 +783,9 @@ same(last(guesser)["phase"], "reveal", "junk does nothing")
 fake.fire("Reveal", guesser, one.UserId)
 fake.fire("Reveal", guesser, liars[1].UserId)  # too fast: dropped
 same(sum(p.get("revealed") == "fake" for p in last(guesser)["players"]), 1, "one reveal")
+fake.fire("Stop", guesser)
+same(last(guesser)["phase"], "reveal", "no stop while the hammer swings")
+fake.tick(2.5)
 fake.fire("Stop", guesser)
 same(last(guesser)["phase"], "score", "stopped")
 texts = [str(py(s_args(s))) for s in fake.sent.values()]
