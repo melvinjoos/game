@@ -8,7 +8,13 @@
 big hammer. Each player stands beside a treasure and tells its story. One treasure is real.
 Smash the fakes. Smash the real one and the points of that turn are gone.
 
-**Look (he chose it, 27 December 2026): smooth models**, no studs.
+**Look (he chose it, 27 December 2026): the look of Type for Animals now**, seen in his picture.
+- Ground and big surfaces are ultra realistic: marble floor, old plaster walls.
+- All things are built from mini bricks: treasures, stands, hammer, curator, columns, door, lamp, plants.
+  Each brick has a low SQUARE stud with a thin dark line around it, also on its sides.
+- Strong clear colours, warm glowing lamps, and one huge thing in the sky behind the window: a giant moon.
+- A smashed fake bursts into loose bricks.
+- Quality like Type for Animals, but own theme: no volcano, jungle, candy or haunted house.
 
 **Why come back:** own booth, own treasures, new hammers and smash effects (looks only, no advantage), new question packs.
 
